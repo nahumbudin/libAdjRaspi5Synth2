@@ -119,6 +119,14 @@ typedef enum midi_file_note_duration{
 	dotted_half,
 	whole} midi_file_note_duration_t;
 
+typedef struct simple_scale_segment {
+	int segment_index = 0;
+	std::string segment_scale = "C Major"; // Default to "C Major" if not detected
+	int segment_scale_mode = 0; // Default to 0 (Major) if not detected
+	double segment_start_time_seconds = 0.0;
+	double condence = 0.0;
+} simple_scale_segment_t;
+
 /* Callback and functions pointers */
 
 /* void foo(void) function ptr */

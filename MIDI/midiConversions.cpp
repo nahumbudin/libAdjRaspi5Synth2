@@ -73,7 +73,7 @@ bool convert_midi_event_to_mssg(MidiFileEvent event, std::vector<uint8_t> *bytes
 				return true;
 			}
 		}
-		else if (event.event_command == _MIDI_EVENT_PITCH_BEND)
+		else if (event.event_command == _MIDI_EVENT_PITCH_BEND) // TODO: should be LSB MSB
 		{
 			if (event.event_length == 3)
 			{

@@ -13,6 +13,7 @@
  *					7. Added MIDI Player playback volume and speed control
  *					8. Added MIDI Mixer GUI update callbacks
  *					9. Added Hannond Organ interface
+ *					10. Added FluidSynth initialization call.
 *
 *	History:
 *			Ver1.0  8-May-2024 Initial
@@ -103,6 +104,11 @@ int mod_synth_init()
 	mod_synthesizer = ModSynth::get_instance(); // new ModSynth();
 
 	return 0;
+}
+
+int mod_synth_init_fluid_synth()
+{
+	return mod_synthesizer->init_fluid_synth();
 }
 
 int mod_synth_start_audio()
@@ -2691,6 +2697,11 @@ int mod_synth_midi_player_get_playback_speed()
 midi_file_meta_data_t mod_synth_midi_player_get_file_metadata()
 {
 	return mod_synthesizer->midi_player->get_file_metadata();
+}
+
+std::vector<simple_scale_segment_t> mod_synth_get_simple_scale_segments()
+{
+	return mod_synthesizer->midi_player->get_midi_file()->get_simple_scale_segments();
 }
 
 

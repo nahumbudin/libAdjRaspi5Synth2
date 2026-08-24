@@ -7,7 +7,9 @@
 *					   a min-heap (priority queue) to merge events from all 
 *					   tracks in O(n log k) time, where n is the total number 
 *					   of events and k is the number of tracks (GitHub Copilot).
-*					 2. Added support for channels and notes counting and auto scale detection.
+*					2. Added support for channels and notes counting and auto scale detection.
+*					3. Added support for retrieving midi file meta data.
+*					4. Added analyzer for musical scales and modulations detection.
 *					   
 *
 *	@brief		MIDI files handling.
@@ -31,21 +33,28 @@
 #include "midiFileException.h"
 #include "math.h"
 #include "../LibAPI/Scales.h"
+#include "midiFileAnalyzer.h"
 
 
 /** Creates an empty MidiFile */
 MidiFile::MidiFile(std::string file_path)
+
+	: midi_file_path(file_path),
+	  analyzer(nullptr),
+	  time_sig(nullptr)
 {
-	midi_file_path = file_path;
 }
 
 MidiFile::MidiFile(std::vector<uint8_t> raw_data, std::string file_path,
 				   bool auto_scl, bool auto_drm)
+
+	: midi_file_path(file_path),
+	  auto_drums(auto_drm),
+	  auto_scales(auto_scl),
+	  analyzer(nullptr),
+	  time_sig(nullptr),
+	  total_pulses(0)
 {
-	midi_file_path = file_path;
-	auto_drums = auto_drm;
-	auto_scales = auto_scl;	
-	
 	all_events.clear();
 	tracks.clear();
 	combined_track.clear();
@@ -56,6 +65,14 @@ MidiFile::MidiFile(std::vector<uint8_t> raw_data, std::string file_path,
 	
 	parse(raw_data, auto_drums, auto_scales);
 
+}
+
+MidiFile::~MidiFile()
+{	
+	if (analyzer != nullptr) {
+		delete analyzer;
+		analyzer = nullptr;
+	}
 }
 
 
@@ -327,6 +344,35 @@ int MidiFile::parse(std::vector<uint8_t> raw_data, bool auto_scl, bool auto_drm)
 	/* Look for the file Musical-Scale and for a free MIDI channel */
 	if (true /*auto_scl*/)
 	{
+		// New Code
+		// Find the first tempo meta event (type 0x51)
+		analyzer = new MidiFileAnalyzer();
+		
+		int tempo_micros;
+		
+		for (const auto& track_events : all_events) {
+			for (const auto& event : track_events) {
+				if (event.metaevent == 0x51) {
+					tempo_micros = event.tempo;
+					break;
+				}
+			}
+			if (tempo_micros != 0) {
+				break;
+			}
+		}
+		
+		double bpm = 60000000.0 / tempo_micros;
+		printf("MidiAnalyzer: tempo = %d µs/beat  =>  %f BPM\n", quarter_note, bpm);
+		
+		
+		analyzer->analyze(all_events, quarter_note, bpm);
+		analyzer->process_scale_sections();
+		
+		
+		
+		// Old Code
+		
 		// Clear counters
 		for (int i = 0; i < 12; i++)
 		{
@@ -631,6 +677,11 @@ string MidiFile::get_detected_scale_info(int scale_type)
 	return result;
 }
 
+std::vector<simple_scale_segment_t> MidiFile::get_simple_scale_segments()
+{
+	return analyzer->get_simple_scale_segments();
+}
+
 /** Parse a single Midi track into a list of MidiEvents.
  * Entering this function, the file offset should be at the start of
  * the MTrk header.  Upon exiting, the file offset should be at the
@@ -752,7 +803,7 @@ std::vector<MidiFileEvent> MidiFile::read_track(MidiFileReader * file, int track
 		{
 			mevent.event_command = _MIDI_EVENT_PITCH_BEND;
 			mevent.channel = ((uint8_t)(event_flag - _MIDI_EVENT_PITCH_BEND));
-			mevent.pitch_bend = (short)file->read_short();
+			mevent.pitch_bend = (short)file->read_short(false); // Read as little-endian
 			mevent.event_length = 3;
 		}
 		else if (event_flag == _MIDI_META_SYSEX_1)

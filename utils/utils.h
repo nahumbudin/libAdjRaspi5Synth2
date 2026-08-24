@@ -40,6 +40,12 @@ public:
 	static std::string execute_system_command_getstd_out(std::string cmd);
 	
 	static pid_t get_process_id(char *process_name);
+	
+	// Rounds a double to 1 decimal place (e.g., 12.345 -> 12.3)
+	static double round_to_one(double value);
+
+	// Rounds a double to 3 decimal places (e.g., 0.8769 -> 0.877)
+	static double round_to_three(double value);
 };
 
 

@@ -87,12 +87,21 @@ std::vector<uint8_t> MidiFileReader::read_bytes(int amount)
 }
 
 /** Read a 16-bit short from the file */
-int MidiFileReader::read_short()
+int MidiFileReader::read_short(bool big)  // TDefault: Bog endian
 {
 	check_read(2);
 	
-	int x = ((data_bytes.at(parse_offset) & 0xFF) << 8) |
+	int x;
+	if (big)
+	{
+		x = ((data_bytes.at(parse_offset) & 0xFF) << 8) |
 			(data_bytes.at(parse_offset + 1) & 0xFF);
+	}
+	else
+	{
+		x = ((data_bytes.at(parse_offset + 1) & 0xFF) << 8) |
+			(data_bytes.at(parse_offset) & 0xFF);
+	}
 	
 	parse_offset += 2;
 	

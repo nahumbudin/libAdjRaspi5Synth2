@@ -115,6 +115,8 @@ ModSynth::ModSynth()
 	mod_synth = this;
 	int i, res, last_input_client_num;
 	string last_client_name;
+	
+	fluid_synth = NULL;
 
 	// An object that uses system "aconnect" commands to scan and control ALSA midi connections.
 	alsa_midi_system_control = AlsaMidiSysControl::get_instance();
@@ -218,11 +220,11 @@ ModSynth::ModSynth()
 	// Midi Mixer Instrument
 	//midi_mixer_instrument = new InstrumentMidiMixer();
 
-	// A FLuidSynth instument
-	fluid_synth = new InstrumentFluidSynth();
+	// A FLuidSynth instument - moved to init_fluid_synth() function, to be called after the AdjSynth is initialized.
+	//fluid_synth = new InstrumentFluidSynth();
 	// Add it to list of instruments
-	instruments_manager->add_instrument(_INSTRUMENT_NAME_FLUID_SYNTH_STR_KEY, 
-										fluid_synth);
+	//instruments_manager->add_instrument(_INSTRUMENT_NAME_FLUID_SYNTH_STR_KEY, 
+	//									fluid_synth);
 
 	// Init the Adj synthesizers
 	init();
@@ -371,15 +373,17 @@ ModSynth::ModSynth()
 
 	// Holds all the input clients names
 	std::list<std::string> in_clients;
-	// The number of input clients.
+	// The number of input clients.  Use hammond_organ or any other instrumentas fluidsynth is initialized later.
 	int num_of_alsa_clients =
-		fluid_synth->alsa_connections->get_alsa_midi_in_clients_names_list(&in_clients);
+		hammond_organ->alsa_connections->get_alsa_midi_in_clients_names_list(&in_clients);
+	//	fluid_synth->alsa_connections->get_alsa_midi_in_clients_names_list(&in_clients);
 	
 	//fluid_synth->instrument_connections_control->alsa_midi_system_contrl->connect_midi_clients(5, 0, 2, 0);
 
-	// The number of JackAudio clients.
+	// The number of JackAudio clients. Use hammond_organ or any other instrumentas fluidsynth is initialized later.
 	int num_of_jack_clients = 
-		fluid_synth->jack_connections->get_num_of_output_jack_clients();
+		hammond_organ->jack_connections->get_num_of_output_jack_clients();
+		// fluid_synth->jack_connections->get_num_of_output_jack_clients();
 
 	// Get the index of the control box input client
 	i = alsa_midi_system_control->get_midi_input_client_id(_ALSA_NAME_CLIENT_CONTROL_BOX_EXT_MIDI_STR, true);
@@ -608,10 +612,29 @@ int ModSynth::init()
 		_SET_VALUE | _SET_MAX_VAL | _SET_MIN_VAL | _SET_TYPE,
 		-1);
 
-	set_fluid_synth_volume(_DEFAULT_FLUID_SYNTH_VOLUME);
+	// set_fluid_synth_volume(_DEFAULT_FLUID_SYNTH_VOLUME); // Moved to init_fluid_synth().
 	set_master_volume(_DEFAULT_MASTER_VOLUME);
 
 	return 0;
+}
+
+/**
+*   @brief Initializing the FluidSynth instrument. (Should be called after the Jack audio is initialized)
+*   @param  none
+*   @return void
+*/
+int ModSynth::init_fluid_synth()
+{
+	int res;
+	
+	// A FLuidSynth instument
+	fluid_synth = new InstrumentFluidSynth();
+	set_fluid_synth_volume(_DEFAULT_FLUID_SYNTH_VOLUME);
+	// Add it to list of instruments
+	res = instruments_manager->add_instrument(_INSTRUMENT_NAME_FLUID_SYNTH_STR_KEY, 
+		fluid_synth);
+	
+	return res;
 }
 
 /**
@@ -835,7 +858,10 @@ void ModSynth::set_master_volume(int vol)
 		// Update all other volume levels
 		// Fluid synth - max gain 0.25
 		gain = (float)(fluid_synth_volume * master_volume) / 40000.f; // 100 * 100 / 40000 = 0.25
-		fluid_synth->get_fluid_synth_interface()->set_fluid_synth_gain(gain);
+		if (fluid_synth && fluid_synth->get_fluid_synth_interface())
+		{
+			fluid_synth->get_fluid_synth_interface()->set_fluid_synth_gain(gain);
+		}
 
 		AdjSynth::get_instance()->set_master_volume(vol);
 	}

@@ -175,9 +175,6 @@
     <Filter Include="Source files\ALSA">
       <UniqueIdentifier>{2b7096a3-1a96-4a0e-a2ef-b9865c09888a}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source files\Control Box\Bluetooth">
-      <UniqueIdentifier>{eaa1a901-2590-4e0c-b287-ec7758bf2c7c}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source files\Insrtument\Control Box">
       <UniqueIdentifier>{2090f1bb-3456-475f-b6b3-79acf57a60ff}</UniqueIdentifier>
     </Filter>
@@ -237,6 +234,9 @@
     </Filter>
     <Filter Include="Source files\HTTP">
       <UniqueIdentifier>{8aee3067-a27c-431c-92d8-50e69e17cbfd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\Bluetooth">
+      <UniqueIdentifier>{eaa1a901-2590-4e0c-b287-ec7758bf2c7c}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -481,7 +481,7 @@
       <Filter>Source files\Audio</Filter>
     </ClCompile>
     <ClCompile Include="Bluetooth\rspiBluetoothServicesQueuesVer.cpp">
-      <Filter>Source files\Control Box\Bluetooth</Filter>
+      <Filter>Source files\Bluetooth</Filter>
     </ClCompile>
     <ClCompile Include="ALSA\controlBoxClientAlsaOutput.cpp">
       <Filter>Source files\Control Box</Filter>
@@ -809,6 +809,9 @@
     </ClCompile>
     <ClCompile Include="HTTP\HttpBridge_FloatBoolStringDispatchers.cpp">
       <Filter>Source files\HTTP</Filter>
+    </ClCompile>
+    <ClCompile Include="MIDI\MidiFileAnalyzer.cpp">
+      <Filter>Source files\MidiFile</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1175,9 +1178,15 @@
     <ClInclude Include="LibAPI\http.h">
       <Filter>Header files\LibApi</Filter>
     </ClInclude>
+    <ClInclude Include="MIDI\MidiFileAnalyzer.h">
+      <Filter>Header files\Midi File</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="libAdjRaspi5Synth2-Debug.vgdbsettings" />
     <None Include="libAdjRaspi5Synth2-Release.vgdbsettings" />
+    <None Include="MIDI\MidiFileAnalyzer_ReadMe.md">
+      <Filter>Resource files</Filter>
+    </None>
   </ItemGroup>
 </Project>

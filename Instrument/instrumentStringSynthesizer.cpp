@@ -802,7 +802,7 @@ int InstrumentStringSynth::get_param_value(int paramid)
 		case _KPS_DISTORTION_DRIVE:
 			res = instrument_settings_manager->get_int_param(
 			active_settings_params,
-			"adjsynth.distortion.drive",
+			"adjsynth.distortion_1.drive",
 			&val);
 		
 		if (res == _SETTINGS_KEY_FOUND)
@@ -815,7 +815,7 @@ int InstrumentStringSynth::get_param_value(int paramid)
 		case _KPS_DISTORTION_RANGE:
 			res = instrument_settings_manager->get_int_param(
 			active_settings_params,
-			"adjsynth.distortion.range",
+			"adjsynth.distortion_1.range",
 			&val);
 		
 		if (res == _SETTINGS_KEY_FOUND)
@@ -828,7 +828,7 @@ int InstrumentStringSynth::get_param_value(int paramid)
 		case _KPS_DISTORTION_BLEND:
 			res = instrument_settings_manager->get_int_param(
 			active_settings_params,
-			"adjsynth.distortion.blend",
+			"adjsynth.distortion_1.blend",
 			&val);
 		
 		if (res == _SETTINGS_KEY_FOUND)

@@ -45,7 +45,7 @@ class MidiFileReader
 	uint8_t peek_byte();
 	uint8_t read_byte();
 	std::vector<uint8_t> read_bytes(int amount);
-	int read_short();
+	int read_short(bool big = true);
 	int read_int();
 	std::string read_string(int len);
 	int read_var_len();

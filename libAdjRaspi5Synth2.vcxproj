@@ -51,6 +51,10 @@
   <ItemGroup>
     <None Include="libAdjRaspi5Synth2-Debug.vgdbsettings" />
     <None Include="libAdjRaspi5Synth2-Release.vgdbsettings" />
+    <None Include="MIDI\MidiFileAnalyzer_ReadMe.md">
+      <SubType>
+      </SubType>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AdjSynth\adjSynth.cpp" />
@@ -219,6 +223,7 @@
     <ClCompile Include="MIDI\midiConversions.cpp" />
     <ClCompile Include="MIDI\midiExtInterface.cpp" />
     <ClCompile Include="MIDI\midiFile.cpp" />
+    <ClCompile Include="MIDI\MidiFileAnalyzer.cpp" />
     <ClCompile Include="MIDI\MidiFileEvent.cpp" />
     <ClCompile Include="MIDI\midiFileException.cpp" />
     <ClCompile Include="MIDI\midiFileNote.cpp" />
@@ -344,6 +349,7 @@
     <ClInclude Include="MIDI\midiConversions.h" />
     <ClInclude Include="MIDI\midiExtInterface.h" />
     <ClInclude Include="MIDI\midiFile.h" />
+    <ClInclude Include="MIDI\MidiFileAnalyzer.h" />
     <ClInclude Include="MIDI\midiFileEvent.h" />
     <ClInclude Include="MIDI\midiFileException.h" />
     <ClInclude Include="MIDI\midiFileNote.h" />

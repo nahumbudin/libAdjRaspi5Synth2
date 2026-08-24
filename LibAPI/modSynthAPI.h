@@ -33,6 +33,13 @@ class Instrument;
 int mod_synth_init();
 
 /**
+ *   @brief Initializing the FluidSynth instrument. (Should be called after the Jack audio is initialized)
+ *   @param  none
+ *   @return void
+ */
+int mod_synth_init_fluid_synth();
+
+/**
 *   @brief  Initializes the Bluetooth services.
 *   @param  none
 *   @return 0 if done

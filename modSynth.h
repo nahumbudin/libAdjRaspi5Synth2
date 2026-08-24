@@ -98,6 +98,8 @@ public:
 
 	int init();
 	
+	int init_fluid_synth();
+	
 	void on_exit();	
 
 	void synth_panic_action();

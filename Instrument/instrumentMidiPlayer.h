@@ -87,6 +87,8 @@ class InstrumentMidiPlayer : public Instrument
 	void send_all_sounds_off_command();
 
 	void send_midi_commands(const vector<MidiFileEvent> events, int vol);
+	
+	MidiFile *get_midi_file();
 
   private:
 	MidiPlaybackThread *midi_playback_threads;

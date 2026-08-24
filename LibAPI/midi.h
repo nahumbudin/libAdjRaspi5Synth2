@@ -266,6 +266,8 @@ int mod_synth_midi_player_get_playback_speed();
 
 midi_file_meta_data_t mod_synth_midi_player_get_file_metadata();
 
+std::vector<simple_scale_segment_t> mod_synth_get_simple_scale_segments();
+
 /**
 *	@brief	Set a MIDI mixer channel volume
 *	@param	int		channel 0-15

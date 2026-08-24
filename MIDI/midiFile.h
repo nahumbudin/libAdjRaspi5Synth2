@@ -9,6 +9,7 @@
 *					   of events and k is the number of tracks (GitHub Copilot).
 *					2. Added support for channels and notes counting and auto scale detection.
 *					3. Added support for retrieving midi file meta data.
+*					4. Added analyzer for musical scales and modulations detection.
 *
 *	@brief		MIDI files handling.
 *
@@ -197,6 +198,7 @@
 #include "midiFileEvent.h"
 #include "midiFileTimeSignature.h"
 #include "midiFileReader.h"
+#include "midiFileAnalyzer.h"
 
 typedef struct parser_args
 {
@@ -213,6 +215,8 @@ class MidiFile
 	MidiFile(std::string file_path);
 	MidiFile(std::vector<uint8_t> raw_data, std::string file_path, 
 			 bool auto_scl=false, bool auto_drm=false);
+	
+	~MidiFile();
 
 	std::vector<MidiFileTrack> get_tracks();
 	std::vector<MidiFileEvent> get_combined_track();
@@ -238,8 +242,11 @@ class MidiFile
 	int parse(std::vector<uint8_t> raw_data, bool auto_scl = false, bool auto_drm = false);
 
 	string get_detected_scale_info(int scale_type);
+	
+	std::vector<simple_scale_segment_t> get_simple_scale_segments();
 
   private:
+	MidiFileAnalyzer *analyzer;
 	std::string event_name_string(int midi_event_code);
 	std::string meta_event_name_string(int midi_event_code);
 	bool has_multiple_channels(MidiFileTrack track);
@@ -296,6 +303,8 @@ class MidiFile
 	int scale_pattern[12];
 	/** Peak value of Scale pattern cross correlation */
 	int max_scale_peak_val;
+	
+	
 	
 	int correlation_results[4][12];	
 	/** Peaks location of Scale pattern cross correlation */

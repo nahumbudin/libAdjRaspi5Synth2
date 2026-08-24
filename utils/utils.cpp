@@ -288,4 +288,14 @@ int read_text_file(string full_path, vector<char> *file_data)
 	return 0;
 }
 
+// Rounds a double to 1 decimal place (e.g., 12.345 -> 12.3)
+double Utils::round_to_one(double value) {
+	return std::round(value * 10.0) / 10.0;
+}
+
+// Rounds a double to 3 decimal places (e.g., 0.8769 -> 0.877)
+double Utils::round_to_three(double value) {
+	return std::round(value * 1000.0) / 1000.0;
+}
+
 

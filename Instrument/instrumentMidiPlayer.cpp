@@ -375,6 +375,11 @@ void InstrumentMidiPlayer::send_midi_commands(const std::vector<MidiFileEvent> e
 	// printf("Playback num of commands: %i\n", (int)events.size());
 }
 
+MidiFile *InstrumentMidiPlayer::get_midi_file()
+{
+	return midi_file;
+}
+
 /*Returns true if the data starts with the header MTrk */
 bool InstrumentMidiPlayer::has_midi_header(vector<uint8_t> data)
 {
