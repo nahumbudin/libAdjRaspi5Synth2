@@ -124,7 +124,7 @@ typedef struct simple_scale_segment {
 	std::string segment_scale = "C Major"; // Default to "C Major" if not detected
 	int segment_scale_mode = 0; // Default to 0 (Major) if not detected
 	double segment_start_time_seconds = 0.0;
-	double condence = 0.0;
+	double confidence = 0.0;
 } simple_scale_segment_t;
 
 /* Callback and functions pointers */

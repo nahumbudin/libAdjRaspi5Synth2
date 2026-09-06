@@ -68,7 +68,7 @@ MidiFileAnalyzer::MidiFileAnalyzer(
 	double nonlinear_penalty_power,
 	double off_scale_reject_threshold,
 	double missing_note_penalty_weight)
-	: note_names_({ "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" })
+	: note_names_({ "C", "C#", "D", "Db", "E", "F", "F#", "G", "Ab", "A", "Bb", "B" })
 	, non_top_7_percentage_(non_top_7_percentage)
 	, top_7_percentage_(top_7_percentage)
 	, sequence_time_window_seconds_(sequence_time_window_seconds)

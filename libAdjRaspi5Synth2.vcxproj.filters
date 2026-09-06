@@ -238,6 +238,9 @@
     <Filter Include="Source files\Bluetooth">
       <UniqueIdentifier>{eaa1a901-2590-4e0c-b287-ec7758bf2c7c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header files\Instrument\AdjSynthPreset">
+      <UniqueIdentifier>{04e7da9f-4abd-495e-b664-0595d5deb4ea}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AdjSynth\synthKeyboard.cpp">
@@ -1180,6 +1183,9 @@
     </ClInclude>
     <ClInclude Include="MIDI\MidiFileAnalyzer.h">
       <Filter>Header files\Midi File</Filter>
+    </ClInclude>
+    <ClInclude Include="Instrument\InstrumentAsjSynthPreset.h">
+      <Filter>Header files\Instrument\AdjSynthPreset</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

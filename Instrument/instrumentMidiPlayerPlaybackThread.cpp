@@ -346,7 +346,19 @@ void MidiPlaybackThread::go_backward()
 	// Resume playback if it was playing before
 	if (was_playing)
 	{
-		start_playing();
+		// Thread is already running, just update the position
+		// No need to restart the thread
+		pthread_mutex_lock(&state_mutex);
+		if (player_state != _MIDI_PLAYER_STATE_PLAYING)
+		{
+			pthread_mutex_unlock(&state_mutex);
+			start_playing(); // Only restart if not currently playing
+		}
+		else
+		{
+			pthread_mutex_unlock(&state_mutex);
+			// Thread continues running with updated position
+		}
 	}
 
 	// Unlock seeking
@@ -440,7 +452,19 @@ void MidiPlaybackThread::go_forward()
 	// Resume playback if it was playing before
 	if (was_playing)
 	{
-		start_playing();
+		// Thread is already running, just update the position
+		// No need to restart the thread
+		pthread_mutex_lock(&state_mutex);
+		if (player_state != _MIDI_PLAYER_STATE_PLAYING)
+		{
+			pthread_mutex_unlock(&state_mutex);
+			start_playing(); // Only restart if not currently playing
+		}
+		else
+		{
+			pthread_mutex_unlock(&state_mutex);
+			// Thread continues running with updated position
+		}
 	}
 
 	// Unlock seeking
@@ -540,10 +564,6 @@ void MidiPlaybackThread::stop_play_midi_file_events()
 
 void MidiPlaybackThread::start_playback_thread()
 {
-	int ret, err, policy;
-	pthread_attr_t tattr;
-	struct sched_param params;
-
 	pthread_mutex_lock(&state_mutex);
 
 	// Verify that the playback thread is not already running
@@ -552,6 +572,10 @@ void MidiPlaybackThread::start_playback_thread()
 		pthread_mutex_unlock(&state_mutex);
 		return;
 	}
+
+	int ret, err, policy;
+	pthread_attr_t tattr;
+	struct sched_param params;
 
 	// initialized with default attributes
 	ret = pthread_attr_init(&tattr);
@@ -577,11 +601,12 @@ void MidiPlaybackThread::start_playback_thread()
 	// Create and start the thread
 	ret = pthread_create(&playback_thread_id, &tattr, playback_thread, (void *)100);
 
+	pthread_mutex_unlock(&state_mutex);
+
 	if (ret != 0)
 	{
 		fprintf(stderr, "Failed to create playback thread: %d\n", ret);
 		playback_thread_is_running = false;
-		pthread_mutex_unlock(&state_mutex);
 		return;
 	}
 
