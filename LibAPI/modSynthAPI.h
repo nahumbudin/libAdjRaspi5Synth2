@@ -227,6 +227,33 @@ void mod_synth_set_lfos_sync_on_note_on_mode(int mode);
 */
 int mod_synth_get_lfos_sync_on_note_on_mode();
 
+/**
+*   @brief  Sets the MIDI mapping mode.
+*   @param  int mode	_MIDI_MAPPING_MODE_SKETCH, _MIDI_MAPPING_MODE_MAPPING
+*   @return 0 if done
+*/
+void mod_synth_set_midi_mapping_mode(int mode);
+
+/**
+*   @brief  Returns the MIDI mapping mode.
+*   @param  none
+*   @return int MIDI mapping mode _MIDI_MAPPING_MODE_SKETCH, _MIDI_MAPPING_MODE_MAPPING
+*/
+int mod_synth_get_midi_mapping_mode();
+
+/**
+*   @brief  Sets the last preset file path.
+*   @param  path the last preset file path
+*   @return 0 if done
+*/
+int mod_synth_set_preset_last_file_path(int preset_num, std::string path);
+
+/**
+*   @brief  Returns the last preset file path.
+*   @param  none
+*   @return std::string the last preset file path
+*/
+std::string mod_synth_get_preset_last_file_path(int preset_num);
 
 
 /**

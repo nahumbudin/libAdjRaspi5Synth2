@@ -37,6 +37,9 @@ public:
 	
 	int get_midi_program();
 	
+	int set_preset_last_file_path(std::string path);
+	std::string get_preset_last_file_path();
+	
 	void note_on_handler(uint8_t channel, uint8_t note, uint8_t velocity);
 	void note_off_handler(uint8_t channel, uint8_t note, uint8_t velocity);
 	void change_program_handler(uint8_t channel, uint8_t program);
@@ -71,6 +74,8 @@ private:
 	s_jack_connection_t jack_out_connection_left, jack_out_connection_right;
 	
 	int midi_program;
+	
+	std::string last_preset_file_path;
 };
 
 class InstrumentAnalogSynthPresetManager
@@ -85,11 +90,12 @@ public:
 	
 	InstrumentAnalogSynthPreset* get_preset_instrument(int inst_num);
 	
+	InstrumentAnalogSynthPreset* preset_instruments[_MAX_NUM_OF_ANALOG_PRESET_INSTRUMENTS];
+	
 private:
 	
 	InstrumentAnalogSynthPresetManager(AdjSynth *adj_synth);
 	
 	static InstrumentAnalogSynthPresetManager* instrument_analog_synth_preset_manager_instance;
 	
-	InstrumentAnalogSynthPreset* preset_instruments[_MAX_NUM_OF_ANALOG_PRESET_INSTRUMENTS];
 };

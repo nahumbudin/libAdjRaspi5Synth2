@@ -36,57 +36,56 @@ int mod_synth_open_fluid_synth_settings_file(std::string path);
 *   @param  path settings XML file full path
 *   @return 0 if done
 */
-int mod_synth_save_adj_synth_patch_file(string path);
+int mod_synth_save_adj_synth_preset_file(string path);
 
 /**
 *   @brief  Save the active Midi Mixer parameters as XML file
 *   @param  path settings XML file full path
 *   @return 0 if done
 */
-int mod_synth_save_midi_mixer_patch_file(string path);
+int mod_synth_save_midi_mixer_preset_file(string path);
 
 /**
 *   @brief  Save the active Analog Reverberation parameters as XML file
 *   @param  path settings XML file full path
 *   @return 0 if done
 */
-int mod_synth_save_analog_reverberation_patch_file(string path);
+int mod_synth_save_analog_reverberation_preset_file(string path);
 
 /**
 *   @brief  Save the active Hammond Organ parameters as XML file
 *   @param  path settings XML file full path
 *   @return 0 if done
 */
-int mod_synth_save_hammond_organ_patch_file(string path);
+int mod_synth_save_hammond_organ_preset_file(string path);
 
 /**
 *   @brief  Save the active String Synth parameters as XML file
 *   @param  path settings XML file full path
 *   @return 0 if done
 */
-int mod_synth_save_string_synth_patch_file(string path);
+int mod_synth_save_string_synth_preset_file(string path);
 
 /**
 *   @brief  Save the active PAD Synth parameters as XML file
 *   @param  path settings XML file full path
 *   @return 0 if done
 */
-int mod_synth_save_pad_synth_patch_file(string path);
-
-/**
-*   @brief  Open settings parameters XML file and set it as the AdjSynth active patch parameters
-*   @param  path settings XML file full path
-*	@param	channel	midi channel (1-16, 0 for active patch).
-*   @return 0 if done
-*/
-int mod_synth_open_adj_synth_patch_file(std::string path, int channel);
+int mod_synth_save_pad_synth_preset_file(string path);
 
 /**
 *   @brief  Save the active MSO Synth parameters as XML file
 *   @param  path settings XML file full path
 *   @return 0 if done
 */
-int mod_synth_save_mso_synth_patch_file(string path);
+int mod_synth_save_mso_synth_preset_file(string path);
+
+/**
+*   @brief  Open settings parameters XML file and set it as the AdjSynth active patch parameters
+*   @param  path settings XML file full path
+*   @return 0 if done
+*/
+int mod_synth_open_adj_synth_preset_file(std::string path);
 
 /**
 *   @brief  Open settings parameters XML file and set it as the AdjSynth active patch parameters
@@ -94,7 +93,7 @@ int mod_synth_save_mso_synth_patch_file(string path);
 *	@param	channel	midi channel (1-16, 0 for active patch).
 *   @return 0 if done
 */
-int mod_synth_open_mso_synth_patch_file(std::string path, int channel);
+int mod_synth_open_mso_synth_preset_file(std::string path, int channel);
 
 
 /**

@@ -110,6 +110,26 @@ string ModSynth::mod_synth_last_initial_alsa_input_client_name = "";
 
 std::mutex ModSynth::settings_handler_mutex;
 
+const std::string ModSynth::adj_synth_presets_str_keys[_MAX_NUM_OF_ANALOG_PRESET_INSTRUMENTS] =
+{ 
+	_INSTRUMENT_NAME_SYNTH_PRESET_1_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_2_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_3_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_4_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_5_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_6_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_7_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_8_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_9_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_10_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_11_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_12_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_13_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_14_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_15_STR_KEY,
+	_INSTRUMENT_NAME_SYNTH_PRESET_16_STR_KEY
+};
+
 ModSynth::ModSynth()
 {
 	mod_synth = this;
@@ -786,6 +806,7 @@ InstrumentMSOsynthesizer *ModSynth::get_mso_synth()
 	return mso_synth;
 }
 
+
 /**
 *   @brief  retruns a pointer to the MIDI-Mixer instrument object
 *   @param  none
@@ -1142,14 +1163,13 @@ int ModSynth::get_audio_block_size()
 }
 
 /**
-*   @brief  Save AdjSynth Patch parameters as XML file
+*   @brief  Save AdjSynth preset parameters as XML file
 *   @param  path settings XML file full path
 *   @param	settings a pointer to a ModSynthSettings settings handling object
 *   @param	param	a pointer to a _setting_params_t params structure
-*	@param save_mask bit map to set saved params type #_SAVE_FLUID_SETTINGS, #_SAVE_ADJ_SYNTH_PATCH, _SAVE_ADJ_SYNTH_SETTINGS
 *   @return 0 if done
 */
-int ModSynth::save_adj_synth_patch_file(string path, Settings *settings, _settings_params_t *params)
+int ModSynth::save_adj_synth_preset_file(string path, Settings *settings, _settings_params_t *params)
 {
 	int res;
 	XML_files *xml_files = new XML_files();
@@ -1169,13 +1189,13 @@ int ModSynth::save_adj_synth_patch_file(string path, Settings *settings, _settin
 }
 
 /**
-*   @brief  Open an AdjSynth Patch parameters XML file and set it parameters
+*   @brief  Open an AdjSynth preset parameters XML file and set it parameters
 *   @param  path settings XML file full path
 *   @param	settings a pointer to a ModSynthSettings settings handling object
 *   @param	param	a pointer to a _setting_params_t params structure
 *   @return 0 if done
 */
-int ModSynth::open_adj_synth_patch_file(string path, Settings *settings, _settings_params_t *params, int channel)
+int ModSynth::open_adj_synth_preset_file(string path, Settings *settings, _settings_params_t *params, int channel)
 {
 	settings_res_t res;
 	
@@ -1211,13 +1231,13 @@ int ModSynth::open_adj_synth_patch_file(string path, Settings *settings, _settin
 }
 
 /**
-*   @brief  Save the active AdjSynth patch parameters as XML file
+*   @brief  Save the active AdjSynth preset parameters as XML file
 *   @param  path settings XML file full path
 *   @return 0 if done
 */
-int ModSynth::save_adj_synth_patch_file(string path)
+int ModSynth::save_adj_synth_preset_file(string path)
 {
-	return save_adj_synth_patch_file(path,
+	return save_adj_synth_preset_file(path,
 		adj_synth->adj_synth_settings_manager,
 		#ifdef _USE_NEW_MIDI_PROGRAM
 		adj_synth->get_active_preset_params());  // synth_program[mod_synth_get_active_sketch()]->active_preset_params);
@@ -1228,21 +1248,21 @@ int ModSynth::save_adj_synth_patch_file(string path)
 }
 
 /**
-*   @brief  Open settings parameters XML file and set it as the AdjSynth active patch parameters
+*   @brief  Open settings parameters XML file and set it as the AdjSynth active prerset parameters
 *   @param  path settings XML file full path
 *	@param	channel	midi channel (0-15, 16-18 for active patch).
 *   @return 0 if done
 */
-int ModSynth::open_adj_synth_patch_file(string path, int channel)
+int ModSynth::open_adj_synth_preset_file(string path)
 {
-	return open_adj_synth_patch_file(path,
+	return open_adj_synth_preset_file(path,
 									 adj_synth->adj_synth_settings_manager,
 #ifdef _USE_NEW_MIDI_PROGRAM
-									 adj_synth->synth_program[channel]->active_preset_params,						 
+									 adj_synth->synth_program[mod_synth_get_active_sketch()]->active_preset_params,						 
 #else
-									 &adj_synth->synth_program[channel]->active_preset_params,		
+									 &adj_synth->synth_program[mod_synth_get_active_sketch()]->active_preset_params,		
 #endif
-									channel);
+									mod_synth_get_active_sketch());
 }
 
 /**

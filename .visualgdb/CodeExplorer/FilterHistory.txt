@@ -22,3 +22,4 @@ mod_synth_get_mso
 sync
 not
 LFO
+load

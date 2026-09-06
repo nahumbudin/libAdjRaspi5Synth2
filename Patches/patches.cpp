@@ -172,9 +172,35 @@ int PatchsHandler::save_patch_file(std::string file_path)
 
 			writer.Key("instrument_name");
 			writer.String(instrument_name.c_str());
-
+			
 			writer.Key("settings_file");
-			writer.String((path_without_filename + instrument_name.c_str() + "-settings.html").c_str());
+			if (instrument_name.find(_INSTRUMENT_NAME_ANALOG_SYNTH_PRESET_STR_KEY) == std::string::npos)
+			{
+				// Not a preset instrument.
+				writer.String((path_without_filename + instrument_name.c_str() + "-settings.html").c_str());
+			}
+			else
+			{
+				// A preset instrument. Get the preset number from the instrument name.
+				//Find the position of the last dash '-'
+				size_t last_dash = instrument_name.rfind('-');
+
+				if (last_dash != std::string::npos) {
+					// Extract the substring following the last dash using string_view (zero-copy)
+					std::string_view num_str = std::string_view(instrument_name).substr(last_dash + 1);
+
+					// Convert the substring to an integer
+					int preset_number = std::stoi(std::string(num_str)) - 1; // 1... -> 0...
+					
+					if (preset_number >= 0 && preset_number < _MAX_NUM_OF_ANALOG_PRESET_INSTRUMENTS)
+					{
+						// Get the preset instrument name from the presets string keys array
+						std::string preset_path = 
+							ModSynth::get_instance()->instrument_analog_synth_preset_manager->get_preset_instrument(preset_number)->get_preset_last_file_path();
+						writer.String(preset_path.c_str());
+					}
+				}
+			}
 
 			writer.Key("connections");
 			writer.StartArray();
@@ -763,24 +789,24 @@ int PatchsHandler::create_active_instruments_settings_files(vector<string> inst_
 		}
 		else if (instrument_name == _INSTRUMENT_NAME_HAMMON_ORGAN_STR_KEY)
 		{
-			mod_synth_save_hammond_organ_patch_file(settings_file_path);
+			mod_synth_save_hammond_organ_preset_file(settings_file_path);
 		}
 		else if (instrument_name == _INSTRUMENT_NAME_ANALOG_SYNTH_STR_KEY)
 		{
 			//settings_file_path = patch_file_path + instrument_name + "-settings.html";
-			mod_synth_save_adj_synth_patch_file(settings_file_path);
+			mod_synth_save_adj_synth_preset_file(settings_file_path);
 		}
 		else if (instrument_name == _INSTRUMENT_NAME_KARPLUS_STRONG_STRING_SYNTH_STR_KEY)
 		{
-			mod_synth_save_string_synth_patch_file(settings_file_path);
+			mod_synth_save_string_synth_preset_file(settings_file_path);
 		}
 		else if (instrument_name == _INSTRUMENT_NAME_MSO_SYNTH_STR_KEY)
 		{
-			mod_synth_save_mso_synth_patch_file(settings_file_path);
+			mod_synth_save_mso_synth_preset_file(settings_file_path);
 		}
 		else if (instrument_name == _INSTRUMENT_NAME_PAD_SYNTH_STR_KEY)
 		{
-			mod_synth_save_pad_synth_patch_file(settings_file_path);
+			mod_synth_save_pad_synth_preset_file(settings_file_path);
 		}
 		else if (instrument_name == _INSTRUMENT_NAME_MIDI_PLAYER_STR_KEY)
 		{
@@ -788,7 +814,7 @@ int PatchsHandler::create_active_instruments_settings_files(vector<string> inst_
 		}
 		else if (instrument_name == _INSTRUMENT_NAME_MIDI_MIXER_STR_KEY)
 		{
-			mod_synth_save_midi_mixer_patch_file(settings_file_path);
+			mod_synth_save_midi_mixer_preset_file(settings_file_path);
 		}
 		else if (instrument_name == _INSTRUMENT_NAME_MIDI_MAPPER_STR_KEY)
 		{
@@ -796,7 +822,7 @@ int PatchsHandler::create_active_instruments_settings_files(vector<string> inst_
 		}
 		else if (instrument_name == _INSTRUMENT_NAME_REVERB_STR_KEY)
 		{
-			mod_synth_save_analog_reverberation_patch_file(settings_file_path);
+			mod_synth_save_analog_reverberation_preset_file(settings_file_path);
 		}
 		else if (instrument_name == _INSTRUMENT_NAME_DISTORTION_STR_KEY)
 		{
@@ -981,6 +1007,34 @@ int PatchsHandler::implement_patch(vector<string> active_instruments, vector<str
 					settings_file_path,
 					"pad-synthesizer-preset",
 					_PAD_SYNTH_PROGRAM_22);
+			}
+			else if (active_instruments.at(m).find(_INSTRUMENT_NAME_ANALOG_SYNTH_PRESET_STR_KEY) != std::string::npos)
+			{
+				// A preset instrument. Get the preset number from the instrument name.
+				//Find the position of the last dash '-'
+				size_t last_dash = active_instruments.at(m).rfind('-');
+				if (last_dash != std::string::npos) {
+					// Extract the substring following the last dash using string_view (zero-copy)
+					std::string_view num_str = std::string_view(active_instruments.at(m)).substr(last_dash + 1);
+
+					// Convert the substring to an integer
+					int preset_number = std::stoi(std::string(num_str)) - 1; // 1... -> 0...
+					
+					if (preset_number >= 0 && preset_number < _MAX_NUM_OF_ANALOG_PRESET_INSTRUMENTS)
+					{
+						ModSynth::get_instance()->instrument_analog_synth_preset_manager->preset_instruments[preset_number]->instrument_settings_manager->read_settings_file(
+							ModSynth::get_instance()->instrument_analog_synth_preset_manager->preset_instruments[preset_number]->active_settings_params,
+							settings_files.at(m),
+							"ignore", // Ignore the type (this may be various for different presets types, so ignore it).
+							_ANALOG_SYNTH_PRESET_1_PROGRAM_30 + preset_number);
+						
+						ModSynth::get_instance()->instrument_analog_synth_preset_manager->preset_instruments[preset_number]->set_preset_last_file_path(
+																															settings_files.at(m));
+					}
+					
+					
+				}
+				
 			}
 			else if (active_instruments.at(m) == _INSTRUMENT_NAME_MIDI_PLAYER_STR_KEY)
 			{

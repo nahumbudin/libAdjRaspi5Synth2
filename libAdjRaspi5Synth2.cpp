@@ -65,6 +65,7 @@
 #include "./Instrument/instrumentPADsynthesizer.h"
 #include "./Instrument/instrumentMSOsynthesizer.h"
 #include "./Instrument/InstrumentKeyboardMapper.h"
+#include "./Instrument/instrumentAnalogSynthPreset.h"
 
 #include "./utils/xmlFiles.h"
 
@@ -672,6 +673,31 @@ void mod_synth_set_lfos_sync_on_note_on_mode(int mode)
 int mod_synth_get_lfos_sync_on_note_on_mode()
 {
 	return AdjSynth::get_instance()->get_lfos_sync_on_note_on_mode();
+}
+
+void mod_synth_set_midi_mapping_mode(int mode)
+{
+	AdjSynth::get_instance()->set_midi_mapping_mode(mode);
+}
+
+int mod_synth_get_midi_mapping_mode()
+{
+	return AdjSynth::get_instance()->get_midi_mapping_mode();
+}
+
+int mod_synth_set_preset_last_file_path(int preset_num, std::string path)
+{
+	if (preset_num < 0 || preset_num >= _MAX_NUM_OF_ANALOG_PRESET_INSTRUMENTS)
+	{
+		return -1; // Invalid preset number
+	}
+	
+	return ModSynth::get_instance()->instrument_analog_synth_preset_manager->preset_instruments[preset_num]->set_preset_last_file_path(path);
+}
+
+std::string mod_synth_get_preset_last_file_path(int preset_num)
+{
+	return ModSynth::get_instance()->instrument_analog_synth_preset_manager->preset_instruments[preset_num]->get_preset_last_file_path();
 }
 
 int mod_synth_amp_event_int(int ampid, int eventid, int val)
@@ -2490,42 +2516,42 @@ int mod_synth_get_string_synth_param_value(int mod_id, int param_id)
 	return ModSynth::get_instance()->get_string_synth()->get_param_value(param_id);
 }
 
-int mod_synth_save_adj_synth_patch_file(string path)
+int mod_synth_save_adj_synth_preset_file(string path)
 {
-	return mod_synthesizer->save_adj_synth_patch_file(path);
+	return mod_synthesizer->save_adj_synth_preset_file(path);
 }
 
-int mod_synth_open_adj_synth_patch_file(std::string path, int channel)
+int mod_synth_open_adj_synth_preset_file(std::string path)
 {
-	return mod_synthesizer->open_adj_synth_patch_file(path, channel);
+	return mod_synthesizer->open_adj_synth_preset_file(path);
 }
 
-int mod_synth_save_midi_mixer_patch_file(string path)
+int mod_synth_save_midi_mixer_preset_file(string path)
 {
 	return mod_synthesizer->get_midi_mixer()->save_instrument_active_settings(path, "midi-mixer-preset");
 }
 
-int mod_synth_save_analog_reverberation_patch_file(string path)
+int mod_synth_save_analog_reverberation_preset_file(string path)
 {
 	return mod_synthesizer->get_analog_reverberation()->save_instrument_active_settings(path, "analog-reverb-preset");
 }
 
-int mod_synth_save_hammond_organ_patch_file(string path)
+int mod_synth_save_hammond_organ_preset_file(string path)
 {
 	return mod_synthesizer->get_hammond_organ()->save_instrument_active_settings(path, "hammond-organ-preset");
 }
 
-int mod_synth_save_string_synth_patch_file(string path)
+int mod_synth_save_string_synth_preset_file(string path)
 {
 	return mod_synthesizer->get_string_synth()->save_instrument_active_settings(path, "string-synth-preset");
 }
 
-int mod_synth_save_pad_synth_patch_file(string path)
+int mod_synth_save_pad_synth_preset_file(string path)
 {
 	return mod_synthesizer->get_pad_synth()->save_instrument_active_settings(path, "pad-synthesizer-preset");
 }
 
-int mod_synth_save_mso_synth_patch_file(string path)
+int mod_synth_save_mso_synth_preset_file(string path)
 {
 	return mod_synthesizer->get_mso_synth()->save_instrument_active_settings(path, "mso-synthesizer-preset");
 }

@@ -110,7 +110,7 @@ int ModSynthPatches::set_synth_settings(mod_synth_preset_t *preset)
 			if (preset->chennels_presets[chan].adj_synth_patch_path != "")
 			{
 						
-				res = mod_synth_open_adj_synth_patch_file(preset->chennels_presets[chan].adj_synth_patch_path, chan);
+				res = mod_synth_open_adj_synth_preset_file(preset->chennels_presets[chan].adj_synth_patch_path);
 				// TODO: if res
 				valid_setting = true;
 			}	

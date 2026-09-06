@@ -163,6 +163,19 @@ void InstrumentAnalogSynthPreset::sysex_handler(uint8_t *message, int len)
 {
 }
 
+int InstrumentAnalogSynthPreset::set_preset_last_file_path(std::string path)
+{
+	last_preset_file_path = path;
+	
+	return 0;
+}
+
+std::string InstrumentAnalogSynthPreset::get_preset_last_file_path()
+{
+	return last_preset_file_path;
+}
+
+
 
 InstrumentAnalogSynthPresetManager* InstrumentAnalogSynthPresetManager::get_instance(AdjSynth *adj_synth)
 {
@@ -200,3 +213,4 @@ InstrumentAnalogSynthPreset* InstrumentAnalogSynthPresetManager::get_preset_inst
 	
 	return preset_instruments[inst_num];
 }
+

@@ -137,10 +137,10 @@ public:
 	int set_default_settings_parameters_audio(_settings_params_t *params);
 	
 	
-	int save_adj_synth_patch_file(string path, Settings *settings, _settings_params_t *params);
-	int open_adj_synth_patch_file(string path, Settings *settings, _settings_params_t *params, int channel);
-	int save_adj_synth_patch_file(string path);
-	int open_adj_synth_patch_file(string path, int channel);
+	int save_adj_synth_preset_file(string path, Settings *settings, _settings_params_t *params);
+	int open_adj_synth_preset_file(string path, Settings *settings, _settings_params_t *params, int channel);
+	int save_adj_synth_preset_file(string path);
+	int open_adj_synth_preset_file(string path);
 	
 	int save_adj_synth_settings_file(string path, Settings *settings, _settings_params_t *params);
 	int open_adj_synth_settings_file(string path, Settings *settings, _settings_params_t *params);
@@ -215,6 +215,8 @@ public:
 
 	_settings_params_t preset_temp;
 	std::string preset_temp_summary_text;
+	
+	static const std::string adj_synth_presets_str_keys[_MAX_NUM_OF_ANALOG_PRESET_INSTRUMENTS];
 
   private:
 	

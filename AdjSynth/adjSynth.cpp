@@ -1234,7 +1234,7 @@ void AdjSynth::set_midi_mapping_mode(int mod)
 		
 					//		init_synth_voices();
 
-		init_poly();
+		init_poly(); // TODO: why is this needed? init_poly() is called in init_synth_voices() and in set_num_of_voices().
 
 		//	synth_program[0]->set_num_of_voices(num_of_voices); TODO: ?
 
@@ -1579,18 +1579,26 @@ void  AdjSynth::midi_play_note_on(uint8_t channel, uint8_t byte2, uint8_t byte3,
 		return;
 	}
 	
-	if (prog == _PROGRAM_16 || prog == _PROGRAM_17 || prog == _PROGRAM_18) // Sketches 1-3
+	if (midi_mapping_mode == _MIDI_MAPPING_MODE_SKETCH)
+	{
+		prog = active_sketch;
+	}
+	
+	/*
+	if (prog == _PROGRAM_16 || prog == _PROGRAM_17 || prog == _PROGRAM_18 || // Sketches 1-3
+		(prog >= _ANALOG_SYNTH_PRESET_1_PROGRAM_30 && prog <= _ANALOG_SYNTH_PRESET_16_PROGRAM_45))
 	{
 		// This is the default value, which means that the note on was activated by the analog synth instrument.
 		if (midi_mapping_mode == _MIDI_MAPPING_MODE_MAPPING) // TODO:
 		{
-			prog = channel; // Reconsider - channel and program are not related.
+			prog = prog; // channel; // Reconsider - channel and program are not related.
 		}
 		else
 		{
 			prog = active_sketch;
 		}
 	}
+	*/
 
 	if (kbd1->portamento_is_enabled()) // TODO mobe portamento to programs?
 	{
@@ -1891,18 +1899,26 @@ void  AdjSynth::midi_play_note_off(uint8_t channel, uint8_t byte2, uint8_t byte3
 {
 	int voice = -1, program = prog;
 
-	if (prog == _PROGRAM_16 || prog == _PROGRAM_17 || prog == _PROGRAM_18) // Sketches 1-3
+	if (midi_mapping_mode == _MIDI_MAPPING_MODE_SKETCH)
+	{
+		program = active_sketch;
+	}
+	
+	/*
+	if (prog == _PROGRAM_16 || prog == _PROGRAM_17 || prog == _PROGRAM_18 || // Sketches 1-3
+		(prog >= _ANALOG_SYNTH_PRESET_1_PROGRAM_30 && prog <= _ANALOG_SYNTH_PRESET_16_PROGRAM_45))
 	{
 		// This is the default value, which means that the note on was activated by the analog synth instrument.
 		if (midi_mapping_mode == _MIDI_MAPPING_MODE_MAPPING) // TODO:
 		{
-			prog = channel; // Reconsider - channel and program are not related.
+			prog = prog; //channel; // Reconsider - channel and program are not related.
 		}
 		else
 		{
 			prog = active_sketch;
 		}
 	}
+	*/
 
 	pthread_mutex_lock(&voice_manage_mutex);
 

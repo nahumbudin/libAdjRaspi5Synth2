@@ -303,7 +303,6 @@
     <ClInclude Include="FluidSynth\fluidSynthInterface.h" />
     <ClInclude Include="HTTP\HttpBridge.h" />
     <ClInclude Include="I2C\i2cInterface.h" />
-    <ClInclude Include="Instrument\InstrumentAsjSynthPreset.h" />
     <ClInclude Include="Instrument\instrumentAnalogSynthPreset.h" />
     <ClInclude Include="Instrument\instrument.h" />
     <ClInclude Include="Instrument\instrumentAnalogEqualizer.h" />
