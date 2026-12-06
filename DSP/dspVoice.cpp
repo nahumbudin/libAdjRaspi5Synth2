@@ -1373,7 +1373,7 @@ void DSP_Voice::calc_next_modulation_values(int samp_num, bool use_global_lfos)
 	
 	if (noise_1_amp_mod_lfo > _LFO_NONE)
 	{
-		set_noise_1_amp_lfo_modulation(noise_1_amp_env_modulation, lfo_out[noise_1_amp_mod_lfo - 1]);
+		set_noise_1_amp_lfo_modulation(noise_1_amp_mod_lfo_level, lfo_out[noise_1_amp_mod_lfo - 1]);
 	}
 	else
 	{

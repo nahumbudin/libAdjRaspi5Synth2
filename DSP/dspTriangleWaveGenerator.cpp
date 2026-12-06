@@ -26,6 +26,7 @@
 DSP_TriangleWaveGenerator::DSP_TriangleWaveGenerator(int samp_rate, float asym)
 {
 	set_sample_rate(samp_rate);
+	pos = 0.0f;
 	set_asymetry(asym);
 }
 

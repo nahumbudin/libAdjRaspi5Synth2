@@ -188,7 +188,7 @@ int InstrumentHammondOrgan::events_handler(int moduleid, int paramid, int val, _
 		drawbar_levels[paramid - _HAMMOND_ORGAN_DRAWBAR_LEVEL_1] = val;
 		
 		// Update active settings parameters
-		level = int(float(val) * 100.0 / _HAMMOND_ORGAN_DRAWBAR_LEVEL_MAX); // 0-8 to 0-100
+		level = int((float(val) * 100.0 + _HAMMOND_ORGAN_DRAWBAR_LEVEL_MAX - 1) / _HAMMOND_ORGAN_DRAWBAR_LEVEL_MAX); // 0-8 to 0-100 _HAMMOND_ORGAN_DRAWBAR_LEVEL_MAX - 1 rounding up 
 		if (level < 0)
 		{
 			level = 0;

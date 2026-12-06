@@ -51,6 +51,10 @@
   <ItemGroup>
     <None Include="libAdjRaspi5Synth2-Debug.vgdbsettings" />
     <None Include="libAdjRaspi5Synth2-Release.vgdbsettings" />
+    <None Include="LICESE.md">
+      <SubType>
+      </SubType>
+    </None>
     <None Include="MIDI\MidiFileAnalyzer_ReadMe.md">
       <SubType>
       </SubType>

@@ -101,10 +101,9 @@ Error - must be no more than 64
 
 #define _KARPLUS_STRONG_MAX_DECAY						0.999f
 #define _KARPLUS_STRONG_MIN_DECAY						0.9f
-	
-	
 
-
+#define _HAMMOND_ORGAN_DRAWBAR_MAX_VALUE				8
+#define _HAMMOND_ORGAN_DRAWBAR_MIN_VALUE				0
 
 #define _WHITE_NOISE				0
 #define _PINK_NOISE					1
@@ -383,7 +382,7 @@ Error - must be no more than 64
 #define _PAD_SYNTH_EVENT							102
 #define _MSO_SYNTH_EVENT 							103
 
-#define _OSC_PARAM_WAVEFORM							110		
+#define _OSC_PARAM_WAVEFORM							104		
 	
 #define _OSC_WAVEFORM_SINE							0
 #define _OSC_WAVEFORM_SQUARE						1
@@ -436,6 +435,8 @@ Error - must be no more than 64
 #define _OSC_AMP_MOD_ENV_LEVEL						231
 #define _OSC_ENABLE									232
 #define _OSC_HAMMOND_PERCUSION_MODE					240
+
+#define _HAMMOND_SUB_MODULE_OSC_EVENT				2010
 	
 #define _HAMMOND_PERCUSION_MODE_OFF					0
 #define _HAMMOND_PERCUSION_MODE_2ND_SOFT_SLOW		1
@@ -446,7 +447,7 @@ Error - must be no more than 64
 #define _HAMMOND_PERCUSION_MODE_3RD_SOFT_FAST		6
 #define _HAMMOND_PERCUSION_MODE_3RD_NORM_SLOW		7
 #define _HAMMOND_PERCUSION_MODE_3RD_NORM_FAST		8
-	
+
 #define _MOD_ADSR_ATTACK							300
 #define _MOD_ADSR_DECAY								301
 #define _MOD_ADSR_SUSTAIN							302

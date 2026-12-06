@@ -1038,7 +1038,7 @@ int SynthVoice::set_voice_params(_settings_params_t *params, _settings_params_t 
 		}
 	}
 
-	if (update_all || strcmp(key_filter, "adjsynth.noise.type") == 0)
+	if (update_all || strcmp(key_filter, "adjsynth.noise.color") == 0)
 	{
 		res = settings_manager->get_int_param(params, "adjsynth.noise.color", &int_param);
 		if (res == _SETTINGS_KEY_FOUND)

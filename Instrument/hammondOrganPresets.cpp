@@ -160,7 +160,7 @@ int InstrumentHammondOrgan::get_drawbar_level(int drawbar_num)
 	
 	if (res == _SETTINGS_KEY_FOUND)
 	{
-		return (int)(((float)level.value / 100.f * _HAMMOND_ORGAN_DRAWBAR_LEVEL_MAX)); // 0-100 to 0-8
+		return (int)((((float)level.value + _HAMMOND_ORGAN_DRAWBAR_LEVEL_MAX -1) / 100.f * _HAMMOND_ORGAN_DRAWBAR_LEVEL_MAX)); // 0-100 to 0-8
 	}
 
 	return res;
