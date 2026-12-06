@@ -1188,6 +1188,6 @@
     <None Include="MIDI\MidiFileAnalyzer_ReadMe.md">
       <Filter>Resource files</Filter>
     </None>
-    <None Include="LICESE.md" />
+    <None Include="LICENSE.md" />
   </ItemGroup>
 </Project>

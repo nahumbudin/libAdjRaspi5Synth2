@@ -51,7 +51,7 @@
   <ItemGroup>
     <None Include="libAdjRaspi5Synth2-Debug.vgdbsettings" />
     <None Include="libAdjRaspi5Synth2-Release.vgdbsettings" />
-    <None Include="LICESE.md">
+    <None Include="LICENSE.md">
       <SubType>
       </SubType>
     </None>
