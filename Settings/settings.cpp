@@ -1,13 +1,15 @@
 /**
- * @file		settings.h
+ * @file		settings.cpp
  *	@author		Nahum Budin
- *	@date		22-Apr-2026
-*	@version	1.3
-*					1. Adding a function to set the type string of all the paremeters in a param struct.
+ *	@date		24-2026
+*	@version	1.4
+*					1. Added support in wavefor synthesizer.
 *	
 *	@brief		Instruments and common settings.
 *
 *	History: see h file\n
+*		ver 1.3  22-Apr-2026
+*			1. Adding a function to set the type string of all the paremeters in
 *		version	1.2 23-Sep-2025
 *					1. Refactoring.
 *					2. Comments
@@ -18,6 +20,7 @@
 *					2. File handling is common and is managed by the modSynth settings object.
 *					3. Replacing param type field from int to string
 *		ver. 1.0  5-Oct-2019  modSynthSettings.h
+*		
 */
 
 /**
@@ -159,6 +162,8 @@ void Settings::set_all_params_type(_settings_params_t *settings, string type_str
 	}
 
 	ModSynth::settings_handler_mutex.lock();
+	
+	settings->settings_type = type_string;
 
 	// Set type for all string parameters
 	for (auto& pair : settings->string_parameters_map)

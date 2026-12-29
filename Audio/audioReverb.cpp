@@ -37,14 +37,23 @@ AudioReverb::AudioReverb(
 		audio_first_update_ptr,
 		stage)
 {
+	pthread_mutex_init(&rv3m_mutex, NULL);
+
 	// Initiate 2 reverb models objects
 	reverb = new DSP_RevModel();
 
 	sf_presetreverb(&rv3m, samp_rate, _SF_REVERB_PRESET_DEFAULT);
 }
 
+AudioReverb::~AudioReverb()
+{
+	pthread_mutex_destroy(&rv3m_mutex);
+	delete reverb;
+}
+
 int AudioReverb::set_sample_rate(int samp_rate)
 {
+	pthread_mutex_lock(&rv3m_mutex);
 	if (!is_valid_sample_rate(samp_rate))
 	{
 		sample_rate = _DEFAULT_SAMPLE_RATE;
@@ -53,8 +62,10 @@ int AudioReverb::set_sample_rate(int samp_rate)
 	{
 		sample_rate = samp_rate;
 	}
-	
-	return sample_rate;
+	int result = sample_rate;
+	pthread_mutex_unlock(&rv3m_mutex);
+
+	return result;
 }
 
 /**
@@ -62,7 +73,13 @@ int AudioReverb::set_sample_rate(int samp_rate)
 *	@param	none
 *	@return set sample-rate
 */	
-int AudioReverb::get_sample_rate() { return sample_rate; }
+int AudioReverb::get_sample_rate()
+{
+	pthread_mutex_lock(&rv3m_mutex);
+	int result = sample_rate;
+	pthread_mutex_unlock(&rv3m_mutex);
+	return result;
+}
 
 /**
 *   @brief  sets the audio block size 
@@ -93,19 +110,40 @@ int AudioReverb::set_audio_block_size(int size)
 */	
 int AudioReverb::get_audio_block_size() {	return audio_block_size; }
 
-void AudioReverb::rev_enable() 
-{ 
+void AudioReverb::rev_enable()
+{
+	pthread_mutex_lock(&rv3m_mutex);
 	rev_enabled = true;
+	pthread_mutex_unlock(&rv3m_mutex);
 }
-	
-void AudioReverb::rev_disable() { rev_enabled = false; }
 
-void AudioReverb::rev3m_enable() 
-{ 
-	rev3m_enabled = true; 
+void AudioReverb::rev_disable()
+{
+	pthread_mutex_lock(&rv3m_mutex);
+	rev_enabled = false;
+	pthread_mutex_unlock(&rv3m_mutex);
 }
-	
-void AudioReverb::rev3m_disable() { rev3m_enabled = false; }
+
+void AudioReverb::rev3m_enable()
+{
+	pthread_mutex_lock(&rv3m_mutex);
+	rev3m_enabled = true;
+	pthread_mutex_unlock(&rv3m_mutex);
+}
+
+void AudioReverb::rev3m_disable()
+{
+	pthread_mutex_lock(&rv3m_mutex);
+	rev3m_enabled = false;
+	pthread_mutex_unlock(&rv3m_mutex);
+}
+
+void AudioReverb::set_reverb3m_preset(int preset)
+{
+	pthread_mutex_lock(&rv3m_mutex);
+	sf_presetreverb(&rv3m, sample_rate, (sf_reverb_preset)preset);
+	pthread_mutex_unlock(&rv3m_mutex);
+}
 
 /**
 *   @brief  Execute an update cycle - get input samples, process and send to
@@ -134,7 +172,12 @@ void AudioReverb::update(void)
 		return;
 	}
 
-	if (!rev_enabled && !rev3m_enabled)
+	pthread_mutex_lock(&rv3m_mutex);
+	bool use_rev = rev_enabled;
+	bool use_rev3m = rev3m_enabled;
+	pthread_mutex_unlock(&rv3m_mutex);
+
+	if (!use_rev && !use_rev3m)
 	{
 		// Both reverb models are disabled - Pass through
 		transmit_audio_block(in_block_L, _LEFT);
@@ -173,7 +216,7 @@ void AudioReverb::update(void)
 		}
 
 		// Only one reverb model can be enabled at a time.
-		if (rev3m_enabled)
+		if (use_rev3m)
 		{
 			sf_sample_st input[audio_block_size], output[audio_block_size];
 
@@ -184,7 +227,9 @@ void AudioReverb::update(void)
 				input[i].R = in_block_R->data[i];
 			}
 
+			pthread_mutex_lock(&rv3m_mutex);
 			sf_reverb_process(&rv3m, audio_block_size, input, output);
+			pthread_mutex_unlock(&rv3m_mutex);
 
 			for (i = 0; i < audio_block_size; i++)
 			{
@@ -192,7 +237,7 @@ void AudioReverb::update(void)
 				out_block_R->data[i] = output[i].R;
 			}
 		}
-		else if (rev_enabled)
+		else if (use_rev)
 		{
 			reverb->process_replace(
 				in_block_L->data,

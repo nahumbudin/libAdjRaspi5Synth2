@@ -1,23 +1,26 @@
 /**
  *	@file		modSynth.h
  *	@author		Nahum Budin
- *	@date		24-Sep-2025
- *	@version	1.1
- *					1. Code refactoring rename patches to preset parameters.
- *					2. Adding support in both old and new MIDI program objects.
- *					3. Definning a global settings handling mutex
- *					4. Adding I2C interface support
- *					5. Adding MIDI Mapper and MIDI Mixer , Hammon Organ and String, MSO and PAD Synthesizer instruments
- *
+ *	@date		12_DEc-2026
+ *	@version	1.2
+ *				1. Adding support for Waveform Synthesizer instrument.
+ *					
  *	@brief		This is the main modular synthesizer libraray object.
  *
  *	History:\n
  *
  *	version 1.0		11-May-2024: First version
+ *			1.1		24-Sep-2025: 
+ *						1. Code refactoring rename patches to preset parameters.
+ *						2. Adding support in both old and new MIDI program objects.
+ *						3. Definning a global settings handling mutex
+ *						4. Adding I2C interface support
+ *						5. Adding MIDI Mapper and MIDI Mixer ,Hammon Organ and String, MSO and PAD Synthesizer instruments
+ *						6. Adding JACK recording support.
  *
  *	Based on libAdjHeartModSynth_2 library
- *
- */
+*
+*/
 
 #include <thread>
 
@@ -43,6 +46,7 @@
 #include "./Instrument/instrumentPADsynthesizer.h"
 #include "./Instrument/instrumentMSOsynthesizer.h"
 #include "./Instrument/instrumentAnalogSynthPreset.h"
+#include "./Instrument/instrumentWaveformSynthesizer.h"	
 
 #include "./Instrument/instrumentMidiPlayer.h"
 #include "./Instrument/instrumentMidiMapper.h"
@@ -278,6 +282,18 @@ ModSynth::ModSynth()
 	instruments_manager->add_instrument(_INSTRUMENT_NAME_MSO_SYNTH_STR_KEY, 
 		mso_synth);
 	mso_synth->use_external_settings(adj_synth->synth_program[_MSO_SYNTH_PROGRAM_23]->active_preset_params);
+	
+	// Waveform Synthesizer Instrument
+	waveform_synth = new InstrumentWaveformSynthesizer(
+    adj_synth,
+		adj_synth->synth_program[_WAVEFORM_SYNTH_PROGRAM_24]->active_preset_params);
+
+	instruments_manager->add_instrument(
+	    _INSTRUMENT_NAME_WAVEFORM_SYNTH_STR_KEY,
+		waveform_synth);
+
+	waveform_synth->use_external_settings(
+	    adj_synth->synth_program[_WAVEFORM_SYNTH_PROGRAM_24]->active_preset_params);
 	
 	// Analog Synth Preset Instruments
 	instrument_analog_synth_preset_manager = 
@@ -794,6 +810,16 @@ InstrumentStringSynth *ModSynth::get_string_synth()
 InstrumentPADsynthesizer *ModSynth::get_pad_synth()
 {
 	return pad_synth;
+}
+
+/**
+*   @brief  retruns a pointer to the Wavform Synthesizer instrument object
+*   @param  none
+*   @return a pointer to the InstrumentWaveformSynthesizer instrument object
+*/
+InstrumentWaveformSynthesizer *ModSynth::get_waveform_synth()
+{
+	return waveform_synth;
 }
 
 /**

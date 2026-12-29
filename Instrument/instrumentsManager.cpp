@@ -1,14 +1,15 @@
 /**
 * @file		instrumentsManager.cpp
 *	@author		Nahum Budin
-*	@date		22-Sep-2025
-*	@version	1.1	
-*					Code refactoring rename modules to instruments
+*	@date		12-Dec-2026
+*	@version	1.2	
+*					Adding support for Waveform Synthesizer instrument.
 *					
 *	@brief		Manages active instruments
 *	
 *	History:
 *				Ver 1.0 	10-Jul-2024	Initial release	
+*				ver 1.1		22-Sep-2025	Code refactoring rename modules to instruments
 *\n
 *	
 */
@@ -22,6 +23,8 @@
 #include "instrumentStringSynth.h"
 #include "instrumentPADsynthesizer.h"
 #include "instrumentMSOsynthesizer.h"
+#include "instrumentWaveformSynthesizer.h"
+#include "instrumentMidiPlayer.h"
 #include "instrumentMidiMixer.h"
 #include "instrumentAnalogSynthPreset.h"
 #include "../modSynth.h"
@@ -46,6 +49,7 @@ InstrumentsManager::InstrumentsManager(){
 	map_instruments_names[_INSTRUMENT_NAME_KARPLUS_STRONG_STRING_SYNTH_STR_KEY] = "Karplus Strong String Synth";
 	map_instruments_names[_INSTRUMENT_NAME_MSO_SYNTH_STR_KEY] = "MSO Synth";		
 	map_instruments_names[_INSTRUMENT_NAME_PAD_SYNTH_STR_KEY] = "PAD Synth";
+	map_instruments_names[_INSTRUMENT_NAME_WAVEFORM_SYNTH_STR_KEY] = "Waveform Synth";
 	map_instruments_names[_INSTRUMENT_NAME_MIDI_PLAYER_STR_KEY] = "MIDI Player";
 	map_instruments_names[_INSTRUMENT_NAME_MIDI_MIXER_STR_KEY] = "MIDI Mixer";	
 	map_instruments_names[_INSTRUMENT_NAME_MIDI_MAPPER_STR_KEY] = "MIDI_CHANNELS Mapper";
@@ -69,6 +73,7 @@ InstrumentsManager::InstrumentsManager(){
 	map_instruments_type[en_instruments_ids_t::adj_karplusstrong_string_synth] = en_instruments_types_t::synth;
 	map_instruments_type[en_instruments_ids_t::adj_mso_synth] = en_instruments_types_t::synth;
 	map_instruments_type[en_instruments_ids_t::adj_pad_synth] = en_instruments_types_t::synth;
+	map_instruments_type[en_instruments_ids_t::adj_waveform_synthesizer] = en_instruments_types_t::synth;
 	map_instruments_type[en_instruments_ids_t::adj_midi_player] = en_instruments_types_t::player;
 	map_instruments_type[en_instruments_ids_t::adj_midi_mapper] = en_instruments_types_t::control;
 	map_instruments_type[en_instruments_ids_t::midi_mixer] = en_instruments_types_t::control;
@@ -335,6 +340,15 @@ int InstrumentsManager::allocate_midi_channel_synth(int ch, en_instruments_ids_t
 			ModSynth::get_instance()->get_pad_synth()->alsa_midi_sequencer_events_handler->set_active_midi_channels(channels);
 		}
 	}
+	else if (last_connected == en_instruments_ids_t::adj_waveform_synthesizer)
+	{
+		if (ModSynth::get_instance()->get_waveform_synth() != NULL)
+		{
+			channels = ModSynth::get_instance()->get_waveform_synth()->alsa_midi_sequencer_events_handler->get_active_midi_channels() & channels_off_mask;
+
+			ModSynth::get_instance()->get_waveform_synth()->alsa_midi_sequencer_events_handler->set_active_midi_channels(channels);
+		}
+	}
 	else if (last_connected == en_instruments_ids_t::adj_mso_synth)
 	{
 		if (ModSynth::get_instance()->get_mso_synth() != NULL)
@@ -467,7 +481,7 @@ int InstrumentsManager::allocate_midi_channel_synth(int ch, en_instruments_ids_t
 
 			if (res == _SETTINGS_KEY_FOUND)
 			{
-				mod_synth_midi_mixer_set_channel_pan_mod_lfo(ch, _LFO_6);
+				mod_synth_midi_mixer_set_channel_pan_mod_lfo(ch, 6); // LFO: 6
 				mod_synth_modulator_event_int(_LFO_6_EVENT, _MOD_LFO_RATE, value.value);
 			}
 
@@ -494,6 +508,13 @@ int InstrumentsManager::allocate_midi_channel_synth(int ch, en_instruments_ids_t
 		channels = ModSynth::get_instance()->get_pad_synth()->alsa_midi_sequencer_events_handler->get_active_midi_channels() | channels_on_mask;
 
 		ModSynth::get_instance()->get_pad_synth()->alsa_midi_sequencer_events_handler->set_active_midi_channels(channels);
+		midi_channels_allocated_synth[ch] = synth;
+	}
+	else if (synth == en_instruments_ids_t::adj_waveform_synthesizer)
+	{
+		channels = ModSynth::get_instance()->get_waveform_synth()->alsa_midi_sequencer_events_handler->get_active_midi_channels() | channels_on_mask;
+
+		ModSynth::get_instance()->get_waveform_synth()->alsa_midi_sequencer_events_handler->set_active_midi_channels(channels);
 		midi_channels_allocated_synth[ch] = synth;
 	}
 	else if (synth == en_instruments_ids_t::adj_mso_synth)
@@ -559,7 +580,7 @@ int InstrumentsManager::allocate_midi_channel_synth(int ch, en_instruments_ids_t
 
 					if (res == _SETTINGS_KEY_FOUND)
 					{
-						mod_synth_midi_mixer_set_channel_pan_mod_lfo(ch, _LFO_6);
+						mod_synth_midi_mixer_set_channel_pan_mod_lfo(ch, 6);
 						mod_synth_modulator_event_int(_LFO_6_EVENT, _MOD_LFO_RATE, value.value);
 					}
 

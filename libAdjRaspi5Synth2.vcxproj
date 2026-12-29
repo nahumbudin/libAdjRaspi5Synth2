@@ -92,6 +92,7 @@
     <ClCompile Include="AdjSynth\adjSynthEventsHandlingPolyphonicMixer.cpp" />
     <ClCompile Include="AdjSynth\adjSynthEventsHandlingReverb.cpp" />
     <ClCompile Include="AdjSynth\adjSynthEventsHandlingVCO.cpp" />
+    <ClCompile Include="AdjSynth\adjSynthEvenysHandlingWaveformSynth.cpp" />
     <ClCompile Include="AdjSynth\adjSynthPADcreator.cpp" />
     <ClCompile Include="AdjSynth\adjSynthPolyphonyManager.cpp" />
     <ClCompile Include="AdjSynth\adjSynthProgram.cpp" />
@@ -204,6 +205,7 @@
     <ClCompile Include="Instrument\instrumentPADsynthesizer.cpp" />
     <ClCompile Include="Instrument\instrumentsManager.cpp" />
     <ClCompile Include="Instrument\instrumentStringSynthesizer.cpp" />
+    <ClCompile Include="Instrument\instrumentWaveformSynthesizer.cpp" />
     <ClCompile Include="Instrument\midiMixerPresets.cpp" />
     <ClCompile Include="Jack\jackAudioClients.cpp" />
     <ClCompile Include="Jack\JackConfigurationFile.cpp" />
@@ -325,6 +327,7 @@
     <ClInclude Include="Instrument\instrumentsManager.h" />
     <ClInclude Include="Instrument\instrumentMidiMixer.h" />
     <ClInclude Include="Instrument\instrumentStringSynth.h" />
+    <ClInclude Include="Instrument\instrumentWaveformSynthesizer.h" />
     <ClInclude Include="Jack\jackAudioClients.h" />
     <ClInclude Include="Jack\JackConfigurationFile.h" />
     <ClInclude Include="Jack\jackConnections.h" />

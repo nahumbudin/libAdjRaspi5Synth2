@@ -66,7 +66,8 @@ typedef enum
 	analog_synth_preset_13,
 	analog_synth_preset_14,
 	analog_synth_preset_15,
-	analog_synth_preset_16
+	analog_synth_preset_16,
+	adj_waveform_synthesizer
 } en_instruments_ids_t;
 
 /* Holds instruments types */

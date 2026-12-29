@@ -1,14 +1,18 @@
 /**
-* @file		patch.h
+* @file		patch.cpp
 *	@author		Nahum Budin
-*	@date		22-Sep-2025
-*	@version	1.1
-*					1. Code refactoring rename modules to instruments
-*	
+*	@date		24-Dec-2026
+*	@version	1.2
+*					Added suport for waveform synthesizer instrument.
+*					
 *	@brief		Modular synthersizer patches handling.
 *
-*	History:
-*				Ver 1.0		29-Aug-2024		Initial
+*	History: 
+*			ver 1.1  22-Sep-2025	
+*				1. Code refactoring rename modules to instruments
+*				2. Implementation: init connections before opening instruments as some instruments initialization are utilizing MIDI messages
+*				3. Add Presets handling.	
+*			Ver 1.0  29-Aug-2024	Initial
 */
 
 /**

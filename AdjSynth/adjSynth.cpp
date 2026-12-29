@@ -1419,7 +1419,8 @@ int AdjSynth::update_program_voices_parameter(int program_num, const char* param
 		(program_num == _HAMMOND_ORGAN_PROGRAM_20) ||
 		(program_num == _STRING_SYNTH_PROGRAM_21) ||
 		(program_num == _PAD_SYNTH_PROGRAM_22) ||
-		(program_num == _MSO_SYNTH_PROGRAM_23)) 
+		(program_num == _MSO_SYNTH_PROGRAM_23) ||
+		(program_num == _WAVEFORM_SYNTH_PROGRAM_24)) 
 	{	
 		_settings_params_t* program_params = synth_program[program_num]->get_active_program_preset_params();
 			

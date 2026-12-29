@@ -1,12 +1,26 @@
 /**
-* @file			settingsApi.h
-*	@author		Nahum Budin
-*	@date		25-Jul-2024
-*	@version	1.0
+ * @file		settings.h
+ *	@author		Nahum Budin
+ *	@date		24-2026
+*	@version	1.4
+*					1. Added support in wavefor synthesizer.
 *	
-*	@brief		Settings API
-*	
-*	Based on libAdjHeartModSynth_1.h Ver 1.3 9-Jan-2021
+*	@brief		Instruments and common settings.
+*
+*	History: see h file\n
+*		ver 1.3  22-Apr-2026
+*			1. Adding a function to set the type string of all the paremeters in
+*		version	1.2 23-Sep-2025
+*					1. Refactoring.
+*					2. Comments
+*					3. Adding a mutex to each settings structure to be used instead
+*						of the global mutex.
+*		ver. 1.1  28-Jun-2024
+*					1. A parent class to each individual instrument son.
+*					2. File handling is common and is managed by the modSynth settings object.
+*					3. Replacing param type field from int to string
+*		ver. 1.0  5-Oct-2019  modSynthSettings.h
+*
 */
 
 #pragma once
@@ -79,6 +93,13 @@ int mod_synth_save_pad_synth_preset_file(string path);
 *   @return 0 if done
 */
 int mod_synth_save_mso_synth_preset_file(string path);
+
+/**
+*   @brief  Save the active Waveform Synth parameters as XML file
+*   @param  path settings XML file full path
+*   @return 0 if done
+*/
+int mod_synth_save_waveform_synth_preset_file(string path);
 
 /**
 *   @brief  Open settings parameters XML file and set it as the AdjSynth active patch parameters

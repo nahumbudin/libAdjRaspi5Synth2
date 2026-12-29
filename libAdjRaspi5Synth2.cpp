@@ -1,8 +1,12 @@
 ﻿/**
 * @file		libAdjRaspi5Synth_1_1.cpp
 *	@author		Nahum Budin
-*	@date		22-Sep-2025
-*	@version	1.1
+*	@date		15-Dec-2026
+*	@version	1.2
+*					1. Added Waveform Synthesizer instrument.
+*
+*	History:
+*				ver1.1  22-Sep-2025
 *					1. Code refactoring rename modules to instruments and patches to preset parameters.
 *					2. Replacing all analog synthgesizers instruments Jack output ports
 *						name and port names with AdjSynth names.
@@ -14,9 +18,7 @@
  *					8. Added MIDI Mixer GUI update callbacks
  *					9. Added Hannond Organ interface
  *					10. Added FluidSynth initialization call.
-*
-*	History:
-*			Ver1.0  8-May-2024 Initial
+*				Ver1.0  8-May-2024 Initial
 *	
 *\n
 *
@@ -64,6 +66,7 @@
 #include "./Instrument/instrumentStringSynth.h"
 #include "./Instrument/instrumentPADsynthesizer.h"
 #include "./Instrument/instrumentMSOsynthesizer.h"
+#include "./Instrument/instrumentWaveformSynthesizer.h"
 #include "./Instrument/InstrumentKeyboardMapper.h"
 #include "./Instrument/instrumentAnalogSynthPreset.h"
 
@@ -430,6 +433,7 @@ int mod_synth_connect_jack_connection(
 		(out_client_name == _INSTRUMENT_NAME_HAMMON_ORGAN_STR_KEY) ||
 		(out_client_name == _INSTRUMENT_NAME_KARPLUS_STRONG_STRING_SYNTH_STR_KEY) ||
 		(out_client_name == _INSTRUMENT_NAME_MSO_SYNTH_STR_KEY) ||
+		(out_client_name == _INSTRUMENT_NAME_WAVEFORM_SYNTH_STR_KEY) ||
 		(out_client_name == _INSTRUMENT_NAME_PAD_SYNTH_STR_KEY))
 	{
 		is_analog_synth = true;
@@ -1218,6 +1222,13 @@ int mod_synth_get_pad_synth_spectrum_size()
 	return AdjSynth::get_instance()->synth_program[_PAD_SYNTH_PROGRAM_22]->synth_pad_creator->get_spectrum_size();
 }
 
+int mod_synth_get_waveform_synth_int_param(int paramid)
+{
+	return ModSynth::get_instance()->get_waveform_synth()->get_int_parameter(
+		_WAVEFORM_SYNTH_EVENT,
+		paramid);
+}
+
 int mod_synth_pad_synth_event_int(int padid, int eventid, int val)
 {
 	// No need to call the instrument event handler since the pad synth is not a real instrument 
@@ -1257,6 +1268,680 @@ int mod_synth_pad_synth_event_int(int padid, int eventid, int val)
 	}
 	
 	return -1;
+}
+
+// No need to call the instrument event handler since the waveform synth is not a real instrument 
+// but rather a sound design tool, so we can directly call the AdjSynth event handler for it,
+// and point out the the waveform instrument MIDI program and associated settings.
+// Modulators related events are not part of the generic waveform synth events, so they are handled
+// separately here, and not passed to the generic waveform synth event handler.
+int mod_synth_waveform_synth_event_int(int msoid, int eventid, int val)
+{
+	int res = -1;
+	
+	if (msoid != _WAVEFORM_SYNTH_EVENT)
+	{
+		return -1;
+	}
+
+	switch (eventid)
+	{
+	case _WAVEFORM_SYNTH_ENABLE:
+		return AdjSynth::get_instance()->vco_event_bool(
+			_OSC_1_EVENT,
+			_OSC_ENABLE,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_DETUNE_OCTAVE:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_DETUNE_OCTAVE,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_DETUNE_SEMITONES:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_DETUNE_SEMITONES,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_DETUNE_CENTS:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_DETUNE_CENTS,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER_SEND_1:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_FILTER_SEND_1,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER_SEND_2:
+
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_FILTER_SEND_2,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FREQ_MOD_LFO_WAVEFORM:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_LFO_1_EVENT,
+			_MOD_LFO_WAVEFORM,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FREQ_MOD_LFO_MODE:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_FREQ_MOD_LFO,
+			val + _LFO_1,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FREQ_MOD_LFO_RATE:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_LFO_1_EVENT,
+			_MOD_LFO_RATE,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FREQ_MOD_LFO_SYMMETRY:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_LFO_1_EVENT,
+			_MOD_LFO_SYMMETRY,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FREQ_MOD_LFO_LEVEL:
+		res = AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_FREQ_MOD_LFO_LEVEL,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		
+		res |= AdjSynth::get_instance()->update_program_voices_parameter(
+			_WAVEFORM_SYNTH_PROGRAM_24,
+			"adjsynth.osc1.freq_modulation_lfo_level");
+		
+		break;
+
+	case _WAVEFORM_SYNTH_FREQ_MOD_ENV_A:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_1_EVENT,
+			_MOD_ADSR_ATTACK,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FREQ_MOD_ENV_D:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_1_EVENT,
+			_MOD_ADSR_DECAY,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FREQ_MOD_ENV_S:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_1_EVENT,
+			_MOD_ADSR_SUSTAIN,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FREQ_MOD_ENV_R:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_1_EVENT,
+			_MOD_ADSR_RELEASE,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FREQ_MOD_ENV_LEVEL:
+		res = AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_FREQ_MOD_ENV_LEVEL,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		
+		AdjSynth::get_instance()->update_program_voices_parameter(
+			_WAVEFORM_SYNTH_PROGRAM_24,
+			"adjsynth.osc1.freq_modulation_env_level");
+		
+		break;
+
+	case _WAVEFORM_SYNTH_AMP_MOD_LFO_WAVEFORM:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_LFO_2_EVENT,
+			_MOD_LFO_WAVEFORM,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_AMP_MOD_LFO_MODE:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_AMP_MOD_LFO,
+			val + _LFO_2, 
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_AMP_MOD_LFO_RATE:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_LFO_2_EVENT,
+			_MOD_LFO_RATE,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_AMP_MOD_LFO_SYMMETRY:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_LFO_2_EVENT,
+			_MOD_LFO_SYMMETRY,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_AMP_MOD_LFO_LEVEL:
+		
+		res = AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_AMP_MOD_LFO_LEVEL,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		
+		res |= AdjSynth::get_instance()->update_program_voices_parameter(
+			_WAVEFORM_SYNTH_PROGRAM_24,
+			"adjsynth.osc1.amp_modulation_lfo_level");
+		
+		break;
+
+	case _WAVEFORM_SYNTH_AMP_MOD_ENV_A:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_2_EVENT,
+			_MOD_ADSR_ATTACK,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_AMP_MOD_ENV_D:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_2_EVENT,
+			_MOD_ADSR_DECAY,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_AMP_MOD_ENV_S:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_2_EVENT,
+			_MOD_ADSR_SUSTAIN,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_AMP_MOD_ENV_R:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_2_EVENT,
+			_MOD_ADSR_RELEASE,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_AMP_MOD_ENV_LEVEL:
+		res = AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_AMP_MOD_ENV_LEVEL,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		
+		res |=AdjSynth::get_instance()->update_program_voices_parameter(
+			_WAVEFORM_SYNTH_PROGRAM_24,
+			"adjsynth.osc1.amp_modulation_env_level");
+
+		break;
+
+	case _WAVEFORM_SYNTH_HARMONY_LEVEL_1:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_UNISON_LEVEL_1,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_HARMONY_LEVEL_2:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_UNISON_LEVEL_2,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_HARMONY_LEVEL_3:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_UNISON_LEVEL_3,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_HARMONY_LEVEL_4:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_UNISON_LEVEL_4,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_HARMONY_LEVEL_5:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_UNISON_LEVEL_5,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_HARMONY_LEVEL_6:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_UNISON_LEVEL_6,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_HARMONY_LEVEL_7:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_UNISON_LEVEL_7,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_HARMONY_LEVEL_8:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_UNISON_LEVEL_8,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_HARMONY_DETUNE:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_UNISON_DETUNE,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_HARMONY_DISTORTION:
+		return AdjSynth::get_instance()->vco_event_int(
+			_OSC_1_EVENT,
+			_OSC_UNISON_DISTORTION,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER1_FREQ:
+		return AdjSynth::get_instance()->filter_event(
+			_FILTER_1_EVENT,
+			_FILTER_FREQ,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER1_OCT:
+		return AdjSynth::get_instance()->filter_event(
+			_FILTER_1_EVENT,
+			_FILTER_OCT,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER1_Q:
+		return AdjSynth::get_instance()->filter_event(
+			_FILTER_1_EVENT,
+			_FILTER_Q,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	//case _WAVEFORM_SYNTH_FILTER1_KBD_FREQ:
+	//	return AdjSynth::get_instance()->filter_event(
+	//		_FILTER_1_EVENT,
+	//		_FILTER_KBD_FREQ,
+	//		val,
+	//		ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+	//		_WAVEFORM_SYNTH_PROGRAM_24);
+	//	break;
+
+	case _WAVEFORM_SYNTH_FILTER1_KBD_TRACK:
+		return AdjSynth::get_instance()->filter_event(
+			_FILTER_1_EVENT,
+			_FILTER_KBD_TRACK,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER1_BAND:
+		return AdjSynth::get_instance()->filter_event(
+			_FILTER_1_EVENT,
+			_FILTER_BAND,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER1_FREQ_MOD_LFO_WAVEFORM:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_LFO_3_EVENT,
+			_MOD_LFO_WAVEFORM,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER1_FREQ_MOD_LFO_MODE:
+		return AdjSynth::get_instance()->filter_event(
+			_FILTER_1_EVENT,
+			_FILTER_FREQ_MOD_LFO,
+			val + _LFO_3, 
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER1_FREQ_MOD_LFO_RATE:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_LFO_3_EVENT,
+			_MOD_LFO_RATE,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER1_FREQ_MOD_LFO_SYMMETRY:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_LFO_3_EVENT,
+			_MOD_LFO_SYMMETRY,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER1_FREQ_MOD_LFO_LEVEL:
+		res = AdjSynth::get_instance()->filter_event(
+			_FILTER_1_EVENT,
+			_FILTER_FREQ_MOD_LFO_LEVEL,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		
+		res |= AdjSynth::get_instance()->update_program_voices_parameter(
+			_WAVEFORM_SYNTH_PROGRAM_24,
+			"adjsynth.filter1.freq_modulation_lfo_level");
+		
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER1_FREQ_MOD_ENV_A:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_3_EVENT,
+			_MOD_ADSR_ATTACK,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER1_FREQ_MOD_ENV_D:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_3_EVENT,
+			_MOD_ADSR_DECAY,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER1_FREQ_MOD_ENV_S:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_3_EVENT,
+			_MOD_ADSR_SUSTAIN,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER1_FREQ_MOD_ENV_R:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_3_EVENT,
+			_MOD_ADSR_RELEASE,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER1_FREQ_MOD_ENV_LEVEL:
+		res = AdjSynth::get_instance()->filter_event(
+			_FILTER_1_EVENT,
+			_FILTER_FREQ_MOD_ENV_LEVEL,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		
+		res |= AdjSynth::get_instance()->update_program_voices_parameter(
+			_WAVEFORM_SYNTH_PROGRAM_24,
+			"adjsynth.filter1.freq_modulation_env_level");
+		
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER2_FREQ:
+		return AdjSynth::get_instance()->filter_event(
+			_FILTER_2_EVENT,
+			_FILTER_FREQ,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER2_OCT:
+		return AdjSynth::get_instance()->filter_event(
+			_FILTER_2_EVENT,
+			_FILTER_OCT,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER2_Q:
+		return AdjSynth::get_instance()->filter_event(
+			_FILTER_2_EVENT,
+			_FILTER_Q,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	//case _WAVEFORM_SYNTH_FILTER2_KBD_FREQ:
+	//	return AdjSynth::get_instance()->filter_event(
+	//		_FILTER_2_EVENT,
+	//		_FILTER_KBD_FREQ,
+	//		val,
+	//		ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+	//		_WAVEFORM_SYNTH_PROGRAM_24);
+	//	break;
+
+	case _WAVEFORM_SYNTH_FILTER2_KBD_TRACK:
+		return AdjSynth::get_instance()->filter_event(
+			_FILTER_2_EVENT,
+			_FILTER_KBD_TRACK,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER2_BAND:
+		return AdjSynth::get_instance()->filter_event(
+			_FILTER_2_EVENT,
+			_FILTER_BAND,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER2_FREQ_MOD_LFO_WAVEFORM:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_LFO_4_EVENT,
+			_MOD_LFO_WAVEFORM,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER2_FREQ_MOD_LFO_MODE:
+		return AdjSynth::get_instance()->filter_event(
+			_FILTER_2_EVENT,
+			_FILTER_FREQ_MOD_LFO,
+			val + _LFO_4, 
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER2_FREQ_MOD_LFO_RATE:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_LFO_4_EVENT,
+			_MOD_LFO_RATE,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER2_FREQ_MOD_LFO_SYMMETRY:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_LFO_4_EVENT,
+			_MOD_LFO_SYMMETRY,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER2_FREQ_MOD_LFO_LEVEL:
+		res = AdjSynth::get_instance()->filter_event(
+			_FILTER_2_EVENT,
+			_FILTER_FREQ_MOD_LFO_LEVEL,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		
+		res |= AdjSynth::get_instance()->update_program_voices_parameter(
+			_WAVEFORM_SYNTH_PROGRAM_24,
+			"adjsynth.filter2.freq_modulation_lfo_level");
+		
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER2_FREQ_MOD_ENV_A:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_4_EVENT,
+			_MOD_ADSR_ATTACK,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER2_FREQ_MOD_ENV_D:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_4_EVENT,
+			_MOD_ADSR_DECAY,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER2_FREQ_MOD_ENV_S:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_4_EVENT,
+			_MOD_ADSR_SUSTAIN,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER2_FREQ_MOD_ENV_R:
+		return AdjSynth::get_instance()->modulator_event_int(
+			_ENV_4_EVENT,
+			_MOD_ADSR_RELEASE,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		break;
+
+	case _WAVEFORM_SYNTH_FILTER2_FREQ_MOD_ENV_LEVEL:
+		res = AdjSynth::get_instance()->filter_event(
+			_FILTER_2_EVENT,
+			_FILTER_FREQ_MOD_ENV_LEVEL,
+			val,
+			ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+			_WAVEFORM_SYNTH_PROGRAM_24);
+		
+		res |= AdjSynth::get_instance()->update_program_voices_parameter(
+			_WAVEFORM_SYNTH_PROGRAM_24,
+			"adjsynth.filter2.freq_modulation_env_level");
+		
+		break;
+	}
+
+	return res;
 }
 
 float *mod_synth_get_mso_morphed_synth_lookup_table()
@@ -2556,6 +3241,10 @@ int mod_synth_save_mso_synth_preset_file(string path)
 	return mod_synthesizer->get_mso_synth()->save_instrument_active_settings(path, "mso-synthesizer-preset");
 }
 
+int mod_synth_save_waveform_synth_preset_file(string path)
+{
+	return mod_synthesizer->get_waveform_synth()->save_instrument_active_settings(path, "waveform-synthesizer-preset");
+}
 
 std::string mod_synth_get_program_patch_name(int prog)
 {
@@ -2916,6 +3605,7 @@ void mod_synth_midi_mixer_set_channel_pan_mod_level(int chan, int lvl)
 		case en_instruments_ids_t::adj_karplusstrong_string_synth:
 		case en_instruments_ids_t::adj_pad_synth:
 		case en_instruments_ids_t::adj_mso_synth:
+		case en_instruments_ids_t::adj_waveform_synthesizer:
 		case en_instruments_ids_t::analog_synth_preset_1:
 		case en_instruments_ids_t::analog_synth_preset_2:
 		case en_instruments_ids_t::analog_synth_preset_3:
@@ -2968,6 +3658,7 @@ void mod_synth_midi_mixer_set_channel_pan_mod_lfo(int chan, int lfo)
 	case en_instruments_ids_t::adj_karplusstrong_string_synth:
 	case en_instruments_ids_t::adj_pad_synth:
 	case en_instruments_ids_t::adj_mso_synth:
+	case en_instruments_ids_t::adj_waveform_synthesizer:
 	case en_instruments_ids_t::analog_synth_preset_1:
 	case en_instruments_ids_t::analog_synth_preset_2:
 	case en_instruments_ids_t::analog_synth_preset_3:
@@ -3020,6 +3711,7 @@ void mod_synth_midi_mixer_set_channel_send_level(int chan, int snd)
 	case en_instruments_ids_t::adj_karplusstrong_string_synth:
 	case en_instruments_ids_t::adj_pad_synth:
 	case en_instruments_ids_t::adj_mso_synth:
+	case en_instruments_ids_t::adj_waveform_synthesizer:
 	case en_instruments_ids_t::analog_synth_preset_1:
 	case en_instruments_ids_t::analog_synth_preset_2:
 	case en_instruments_ids_t::analog_synth_preset_3:

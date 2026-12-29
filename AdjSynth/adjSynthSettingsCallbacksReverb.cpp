@@ -22,9 +22,7 @@
 
 int set_reverb3m_preset_cb(int pset, int prog)
 {
-	sf_presetreverb(&AdjSynth::get_instance()->audio_reverb->rv3m, 
-		AdjSynth::get_instance()->get_sample_rate(), 
-		(sf_reverb_preset)pset);
+	AdjSynth::get_instance()->audio_reverb->set_reverb3m_preset(pset);
 	return 0;
 }
 

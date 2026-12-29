@@ -1,16 +1,18 @@
 /**
 * @file		patch.cpp
 *	@author		Nahum Budin
-*	@date		22-Sep-2025
-*	@version	1.1
-*					1. Code refactoring rename modules to instruments
-*					2. Implementation: init connections before opening instruments as some instruments initialization are utilizing MIDI messages
-*					3. Add Presets handling.
+*	@date		24-Dec-2026
+*	@version	1.2
+*					Added suport for waveform synthesizer instrument.
 *					
 *	@brief		Modular synthersizer patches handling.
 *
 *	History: 
-*				Ver 1.0  29-Aug-2024	Initial
+*			ver 1.1  22-Sep-2025	
+*				1. Code refactoring rename modules to instruments
+*				2. Implementation: init connections before opening instruments as some instruments initialization are utilizing MIDI messages
+*				3. Add Presets handling.	
+*			Ver 1.0  29-Aug-2024	Initial
 */
 
 #include <filesystem>
@@ -29,7 +31,9 @@
 #include "../Instrument/instrumentHammondOrgan.h"
 #include "../Instrument/instrumentStringSynth.h"
 #include "../Instrument/instrumentPADsynthesizer.h"
+#include "../Instrument/instrumentWaveformSynthesizer.h"
 #include "../Instrument/instrumentMSOsynthesizer.h"
+#include "../Instrument/instrumentWaveformSynthesizer.h"
 #include "../Instrument/InstrumentKeyboardMapper.h"
 #include "../Instrument/instrumentAnalogSynthPreset.h"
 #include "../utils/utils.h"
@@ -548,7 +552,7 @@ int mod_synth_load_hammond_preset_file(std::string path)
 						
 			if (res == _SETTINGS_KEY_FOUND)
 			{
-				mod_synth_midi_mixer_set_channel_pan_mod_lfo(chan, _LFO_6);
+				mod_synth_midi_mixer_set_channel_pan_mod_lfo(chan, 6);
 				mod_synth_modulator_event_int(_LFO_6_EVENT, _MOD_LFO_RATE, value.value);
 			}
 						
@@ -636,6 +640,20 @@ int mod_synth_save_mso_synthesizer_preset_file(std::string path)
 	return ModSynth::get_instance()->get_mso_synth()->save_instrument_active_settings(path, "mso-synthesizer-preset");
 }
 
+int mod_synth_load_waveform_synthesizer_preset_file(std::string path)
+{
+	ModSynth::get_instance()->get_waveform_synth()->instrument_settings_manager->read_settings_file(
+		ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+		path,
+		"waveform-synthesizer-preset",
+		_WAVEFORM_SYNTH_PROGRAM_24);
+
+	return 0;
+}
+int mod_synth_save_waveform_synthesizer_preset_file(std::string path)
+{
+	return ModSynth::get_instance()->get_waveform_synth()->save_instrument_active_settings(path, "waveform-synthesizer-preset");
+}
 
 
 /**
@@ -808,6 +826,10 @@ int PatchsHandler::create_active_instruments_settings_files(vector<string> inst_
 		{
 			mod_synth_save_pad_synth_preset_file(settings_file_path);
 		}
+		else if (instrument_name == _INSTRUMENT_NAME_WAVEFORM_SYNTH_STR_KEY)
+		{
+			mod_synth_save_waveform_synth_preset_file(settings_file_path);
+		}
 		else if (instrument_name == _INSTRUMENT_NAME_MIDI_PLAYER_STR_KEY)
 		{
 			// TODO:
@@ -967,7 +989,7 @@ int PatchsHandler::implement_patch(vector<string> active_instruments, vector<str
 						
 						if (res == _SETTINGS_KEY_FOUND)
 						{
-							mod_synth_midi_mixer_set_channel_pan_mod_lfo(chan, _LFO_6);
+							mod_synth_midi_mixer_set_channel_pan_mod_lfo(chan, 6);
 							mod_synth_modulator_event_int(_LFO_6_EVENT, _MOD_LFO_RATE, value.value);
 						}
 						
@@ -1007,6 +1029,14 @@ int PatchsHandler::implement_patch(vector<string> active_instruments, vector<str
 					settings_file_path,
 					"pad-synthesizer-preset",
 					_PAD_SYNTH_PROGRAM_22);
+			}
+			else if (active_instruments.at(m) == _INSTRUMENT_NAME_WAVEFORM_SYNTH_STR_KEY)
+			{
+				ModSynth::get_instance()->get_waveform_synth()->instrument_settings_manager->read_settings_file(
+					ModSynth::get_instance()->get_waveform_synth()->active_settings_params,
+					settings_file_path,
+					"waveform-synthesizer-preset",
+					_WAVEFORM_SYNTH_PROGRAM_24);
 			}
 			else if (active_instruments.at(m).find(_INSTRUMENT_NAME_ANALOG_SYNTH_PRESET_STR_KEY) != std::string::npos)
 			{

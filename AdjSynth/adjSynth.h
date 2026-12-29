@@ -169,6 +169,8 @@ public:
 	int mso_event_bool(int msoid, int eventid, bool val, _settings_params_t *params, int program);
 	int pad_event_int(int padid, int eventid, int val, _settings_params_t *params, int program);
 	int pad_event_bool(int padid, int eventid, bool val, _settings_params_t *params, int program);
+	int waveform_synth_event_int(int padid, int eventid, int val, _settings_params_t *params, int program);
+	int waveform_synth_event_bool(int padid, int eventid, bool val, _settings_params_t *params, int program);
 	int filter_event(int filtid, int eventid, int val, _settings_params_t *params, int program);
 	int audio_event_int(int audid, int eventid, int val, _settings_params_t *params, int program);
 	int audio_event_bool(int audid, int eventid, bool val, _settings_params_t *params, int program);

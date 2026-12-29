@@ -26,6 +26,7 @@
 #define _INSTRUMENT_NAME_MSO_SYNTH_STR_KEY						"Morphed-Sinus-Synth"
 #define _INSTRUMENT_NAME_PAD_SYNTH_STR_KEY						"Adj-PAD-Synth"
 #define _INSTRUMENT_NAME_MSO_SYNTH_STR_KEY						"Adj-MSO-Synth"
+#define _INSTRUMENT_NAME_WAVEFORM_SYNTH_STR_KEY					"Adj-Waveform-Synth"
 
 #define _INSTRUMENT_NAME_SYNTH_PRESET_1_STR_KEY					"Adj-Analog-Preset-Synth-1"
 #define _INSTRUMENT_NAME_SYNTH_PRESET_2_STR_KEY					"Adj-Analog-Preset-Synth-2"
@@ -133,6 +134,7 @@
 #define ANALOG_UPDATE_AMPS       (1 << 10)  // 0x00000400
 #define ANALOG_UPDATE_ADSRS      (1 << 11)  // 0x00000800
 #define ANALOG_UPDATE_LFOS       (1 << 12)  // 0x00001000
+#define ANALOG_UPDATE_WAVEFORM	 (1 << 13)	// 0x00002000
 #define ANALOG_UPDATE_ALL        (0xFFFFFFFF)
 
 

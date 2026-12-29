@@ -238,6 +238,12 @@
     <Filter Include="Source files\Bluetooth">
       <UniqueIdentifier>{eaa1a901-2590-4e0c-b287-ec7758bf2c7c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source files\Insrtument\Waveform Synthesizer">
+      <UniqueIdentifier>{86160258-d5a4-4f49-831c-8982ac68e8e5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header files\Instrument\Waveform Synthesizer">
+      <UniqueIdentifier>{33dfb4c6-746f-4517-94ac-ad731e8bc63d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AdjSynth\synthKeyboard.cpp">
@@ -813,6 +819,12 @@
     <ClCompile Include="MIDI\MidiFileAnalyzer.cpp">
       <Filter>Source files\MidiFile</Filter>
     </ClCompile>
+    <ClCompile Include="Instrument\instrumentWaveformSynthesizer.cpp">
+      <Filter>Source files\Insrtument\Waveform Synthesizer</Filter>
+    </ClCompile>
+    <ClCompile Include="AdjSynth\adjSynthEvenysHandlingWaveformSynth.cpp">
+      <Filter>Source files\Synthesizer\AdjSynth\Settings Handlers</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AdjSynth\synthKeyboard.h">
@@ -1180,6 +1192,9 @@
     </ClInclude>
     <ClInclude Include="MIDI\MidiFileAnalyzer.h">
       <Filter>Header files\Midi File</Filter>
+    </ClInclude>
+    <ClInclude Include="Instrument\instrumentWaveformSynthesizer.h">
+      <Filter>Header files\Instrument\Waveform Synthesizer</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

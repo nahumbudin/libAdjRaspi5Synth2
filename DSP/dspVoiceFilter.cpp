@@ -126,7 +126,7 @@ void DSP_Voice::set_filter_1_freq_lfo_modulation(float mod_factor, float mod_val
 	if (adsr_1->note_on_elapsed_time < filter_1_freq_mod_lfo_delay)
 	{
 		// Delayed activation
-		value = 0.5f;
+		value = 0.0f;
 	}
 	
 	float factor = mod_factor;
@@ -160,6 +160,7 @@ void DSP_Voice::set_filter_1_freq_lfo_modulation(float mod_factor, float mod_val
 void DSP_Voice::set_filter_1_freq_env_modulation(float mod_factor, float mod_val)
 {
 	float factor = mod_factor;
+	
 	if (factor < 0.0f)
 	{
 		factor = 0.0f;
@@ -196,8 +197,8 @@ void DSP_Voice::set_filter_2_freq_mod_lfo(int lfo) {
 	{
 		filter_2_freq_mod_lfo = _LFO_NONE;
 	}
-	
-	filter_2_freq_lfo_modulation = AdjSynth::lfo_delays[lfo];
+
+	filter_2_freq_mod_lfo_delay = AdjSynth::lfo_delays[lfo];
 }
 
 /**
@@ -292,7 +293,7 @@ void DSP_Voice::set_filter_2_freq_lfo_modulation(float mod_factor, float mod_val
 	if (adsr_1->note_on_elapsed_time < filter_2_freq_mod_lfo_delay)
 	{
 		// Delayed activation
-		value = 0.5f;
+		value = 0.0f;
 	}
 	
 	float factor = mod_factor;

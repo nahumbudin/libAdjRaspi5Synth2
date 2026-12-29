@@ -1,19 +1,22 @@
 /**
  *	@file		modSynth.h
  *	@author		Nahum Budin
- *	@date		24-Sep-2025
- *	@version	1.1
- *					1. Code refactoring rename patches to preset parameters.
- *					2. Adding support in both old and new MIDI program objects.
- *					3. Definning a global settings handling mutex
- *					4. Adding I2C interface support
- *					5. Adding MIDI Mapper and MIDI Mixer ,Hammon Organ and String, MSO and PAD Synthesizer instruments
- *					6. Adding JACK recording support
+ *	@date		12_DEc-2026
+ *	@version	1.2
+ *				1. Adding support for Waveform Synthesizer instrument.
+ *					
  *	@brief		This is the main modular synthesizer libraray object.
  *
  *	History:\n
  *
  *	version 1.0		11-May-2024: First version
+ *			1.1		24-Sep-2025: 
+ *						1. Code refactoring rename patches to preset parameters.
+ *						2. Adding support in both old and new MIDI program objects.
+ *						3. Definning a global settings handling mutex
+ *						4. Adding I2C interface support
+ *						5. Adding MIDI Mapper and MIDI Mixer ,Hammon Organ and String, MSO and PAD Synthesizer instruments
+ *						6. Adding JACK recording support.
  *
  *	Based on libAdjHeartModSynth_2 library
 *
@@ -60,8 +63,9 @@ enum mod_synth_type
 	SYNTH_TYPE_FLUID,
 	SYNTH_TYPE_ADDITIVE,
 	SYNTH_TYPE_KARPLUS, // Karplus Strong String
-	SYNTH_TYPE_MSO, // Modified Sinus 
-	SYNTH_TYPE_PAD				// PAD Synth http://zynaddsubfx.sourceforge.net/doc/PADsynth/PADsynth.htm#c_implementation	
+	SYNTH_TYPE_MSO,		// Modified Sinus 
+	SYNTH_TYPE_PAD,		// PAD Synth http://zynaddsubfx.sourceforge.net/doc/PADsynth/PADsynth.htm#c_implementation
+	SYNTH_TYPE_WAVEFORM	// Waveform Synthesizer
 };
 
 class InstrumentsManager;
@@ -77,6 +81,7 @@ class InstrumentAnalogReverbration;
 class InstrumentStringSynth;
 class InstrumentPADsynthesizer;
 class InstrumentMSOsynthesizer;
+class InstrumentWaveformSynthesizer;
 class InstrumentAnalogSynthPresetManager;
 
 class AdjSynth;
@@ -123,6 +128,7 @@ public:
 	InstrumentStringSynth *get_string_synth();
 	InstrumentPADsynthesizer *get_pad_synth();
 	InstrumentMSOsynthesizer *get_mso_synth();
+	InstrumentWaveformSynthesizer *get_waveform_synth();
 	InstrumentMidiPlayer *get_midi_player();
 	InstrumentMidiMapper *get_midi_mapper();
 	InstrumentMidiMixer *get_midi_mixer();
@@ -243,6 +249,7 @@ public:
 	InstrumentAnalogSynth *analog_synth;
 	InstrumentPADsynthesizer *pad_synth;
 	InstrumentMSOsynthesizer *mso_synth;
+	InstrumentWaveformSynthesizer *waveform_synth;
 	
 	/* The modular synthesizer master volume level (0-100) */
 	int master_volume;

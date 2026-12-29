@@ -43,7 +43,7 @@ InstrumentHammondOrgan::InstrumentHammondOrgan(AdjSynth *adj_synth, _settings_pa
 	{
 		if (get_active_midi_channels())
 		{
-			mod_synth_midi_mixer_set_channel_pan_mod_lfo(chan, _LFO_6);
+			mod_synth_midi_mixer_set_channel_pan_mod_lfo(chan, 6);
 		}
 	}	
 	
@@ -318,7 +318,7 @@ int InstrumentHammondOrgan::events_handler(int moduleid, int paramid, int val, _
 		{
 			if (get_active_midi_channels() & (1 << chan))
 			{
-				mod_synth_midi_mixer_set_channel_pan_mod_lfo(chan, _LFO_6);
+				mod_synth_midi_mixer_set_channel_pan_mod_lfo(chan, 6); // LFO: 6
 				mod_synth_modulator_event_int(_LFO_6_EVENT, _MOD_LFO_RATE, leslie_speed);
 			}
 		}	
@@ -346,7 +346,7 @@ int InstrumentHammondOrgan::events_handler(int moduleid, int paramid, int val, _
 		{
 			if (get_active_midi_channels() & (1 << chan))
 			{
-				mod_synth_midi_mixer_set_channel_pan_mod_lfo(chan, _LFO_6);
+				mod_synth_midi_mixer_set_channel_pan_mod_lfo(chan, 6); // LFO 6
 				mod_synth_midi_mixer_set_channel_pan_mod_level(chan, leslie_level);
 			}
 		}	

@@ -17,6 +17,8 @@
 
 //#include "../headers.h"
 
+#include <pthread.h>
+
 #include "audioBlock.h"
 #include "../DSP/dspReverbModel.h"
 #include "../DSP/dspFreeverb3mod2.h"
@@ -30,7 +32,8 @@ public:
 		int samp_rate = _DEFAULT_SAMPLE_RATE,
 		int block_size = _DEFAULT_BLOCK_SIZE,
 		AudioBlockFloat **audio_first_update_ptr = NULL);
-	
+	~AudioReverb();
+
 	int set_sample_rate(int samp_rate);
 	int get_sample_rate();
 	
@@ -43,7 +46,8 @@ public:
 
 	void rev3m_enable();
 	void rev3m_disable();
-		
+	void set_reverb3m_preset(int preset);
+
 	virtual void update(void);
 	
 	DSP_RevModel *reverb;
@@ -52,6 +56,7 @@ public:
 private:
 	audio_block_float_mono *audio_input_queue_array[2];
 
+	pthread_mutex_t rv3m_mutex;
 	bool rev_enabled, rev3m_enabled;
 	
 	int sample_rate, audio_block_size;
